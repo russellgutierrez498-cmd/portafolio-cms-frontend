@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artículo | Blog - Russell</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <nav class="nav-container">
+            <a href="index.html" class="logo">Russ<span>gg</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html#sobre-mi">Sobre mí</a></li>
+                <li><a href="index.html#lenguajes">Lenguajes</a></li>
+                <li><a href="index.html#proyectos">Proyectos</a></li>
+                <li><a href="index.html#eventos">Eventos</a></li>
+                <li><a href="index.html#certificaciones">Certificaciones</a></li>
+                <li><a href="blog.html" class="activo">Blog</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="post-seccion">
+            <a href="blog.html" class="post-volver">← Volver al blog</a>
+
+            <div id="post-contenedor" aria-live="polite">
+                <div class="estado-mensaje">
+                    <p>Cargando artículo...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Russell. Diseñado y desarrollado desde cero.</p>
+    </footer>
+
+    <script src="js/cms-publico.js"></script>
+    <script>
+        (function () {
+            "use strict";
+
+            const {
+                cargarContenido,
+                obtenerArticulos,
+                escaparHtml,
+                formatearFecha,
+                calcularLectura,
+                renderizarMarkdown,
+            } = window.CmsPublico;
+
+            const contenedorEl = document.getElementById("post-contenedor");
+
+            function mostrarEstado(titulo, descripcion) {
+                contenedorEl.innerHTML = `
+                    <div class="estado-mensaje">
+                        <h1>${escaparHtml(titulo)}</h1>
+                        <p>${escaparHtml(descripcion)}</p>
+                        <a href="blog.html" class="btn-cta">Explorar todos los artículos</a>
+                    </div>
+                `;
+            }
+
+            function renderizarNavegacion(articulos, indiceActual) {
+                const anterior = indiceActual + 1 < articulos.length ? articulos[indiceActual + 1] : null;
+                const siguiente = indiceActual - 1 >= 0 ? articulos[indiceActual - 1] : null;
+
+                if (!anterior && !siguiente) return "";
+
+                const cardAnterior = anterior
+                    ? `<a class="post-nav-card" href="post.html?slug=${encodeURIComponent(anterior.slug)}">
+                            <span class="post-nav-etiqueta">← Artículo anterior</span>
+                            <span class="post-nav-titulo">${escaparHtml(anterior.title)}</span>
+                       </a>`
+                    : "";
+
+                const cardSiguiente = siguiente
+                    ? `<a class="post-nav-card" href="post.html?slug=${encodeURIComponent(siguiente.slug)}">
+                            <span class="post-nav-etiqueta">Siguiente artículo →</span>
+                            <span class="post-nav-titulo">${escaparHtml(siguiente.title)}</span>
+                       </a>`
+                    : "";
+
+                return `<nav class="post-navegacion" aria-label="Artículos relacionados">${cardAnterior}${cardSiguiente}</nav>`;
+            }
+
+            async function iniciar() {
+                const params = new URLSearchParams(window.location.search);
+                const slug = (params.get("slug") || "").trim();
+
+                if (!slug) {
+                    document.title = "Artículo no especificado | Blog - Russell";
+                    mostrarEstado(
+                        "No se especificó ningún artículo",
+                        "Selecciona una publicación desde el listado del blog para leerla completa."
+                    );
+                    return;
+                }
+
+                try {
+                    const datos = await cargarContenido();
+                    const articulos = obtenerArticulos(datos);
+                    const indice = articulos.findIndex((item) => item.slug === slug);
+
+                    if (indice === -1) {
+                        document.title = "Artículo no encontrado | Blog - Russell";
+                        mostrarEstado(
+                            "Artículo no encontrado",
+                            "Es posible que este artículo haya sido archivado o que la URL no sea válida."
+                        );
+                        return;
+                    }
+
+                    const articulo = articulos[indice];
+                    const fechaIso = articulo.published_at || articulo.created_at;
+                    const fechaTexto = formatearFecha(fechaIso);
+                    const lectura = calcularLectura(articulo.content);
+                    const tags = Array.isArray(articulo.tags) ? articulo.tags : [];
+                    const tagsHtml = tags
+                        .map(
+                            (tag) =>
+                                `<li><a class="post-tag-link" href="blog.html?tag=${encodeURIComponent(tag)}">${escaparHtml(tag)}</a></li>`
+                        )
+                        .join("");
+
+                    document.title = `${articulo.title} | Blog - Russell`;
+
+                    contenedorEl.innerHTML = `
+                        <article class="post-articulo">
+                            <header class="post-header">
+                                <div class="post-meta">
+                                    <time datetime="${escaparHtml(fechaIso || "")}">Publicado el ${escaparHtml(fechaTexto)}</time>
+                                    <span>${lectura} min de lectura</span>
+                                </div>
+                                <h1 class="post-titulo">${escaparHtml(articulo.title)}</h1>
+                                <ul class="post-tags">${tagsHtml}</ul>
+                            </header>
+                            <div class="post-contenido">
+                                ${renderizarMarkdown(articulo.content)}
+                            </div>
+                        </article>
+                        ${renderizarNavegacion(articulos, indice)}
+                    `;
+                } catch (error) {
+                    console.error(error);
+                    document.title = "Error al cargar | Blog - Russell";
+                    mostrarEstado(
+                        "No se pudo cargar el artículo",
+                        "Verifica que data/contenido.json esté disponible a través de un servidor HTTP local."
+                    );
+                }
+            }
+
+            iniciar();
+        })();
+    </script>
+</body>
+</html>

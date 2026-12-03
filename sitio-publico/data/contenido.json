@@ -1,0 +1,35 @@
+{
+  "generado_en": "2026-12-03T16:37:55Z",
+  "perfil": null,
+  "proyectos": [],
+  "eventos": [],
+  "certificaciones": [],
+  "articulos": [
+    {
+      "item_id": "01a23cc5-09f4-70c9-9962-55bf5da8d135",
+      "title": "Holaaa",
+      "slug": "holaaa",
+      "destino": "BLOG",
+      "seccion": "NINGUNA",
+      "content": "## no se que poner jeje\n\n| Columna 1 | Columna 2 | Columna 3 |\n| --- | --- | --- |\n| Dato A | Dato B | Dato C |\n| Dato D | Dato E | Dato F |\n### askdashjd\n![Imagen](https://www.lifeder.com/goku-pelado-meme/)\n\n",
+      "tags": [],
+      "status": "PUBLICADO",
+      "created_at": "2026-12-03T16:37:55Z",
+      "published_at": "2026-12-03T16:37:55Z"
+    }
+  ],
+  "items": [
+    {
+      "item_id": "01a23cc5-09f4-70c9-9962-55bf5da8d135",
+      "title": "Holaaa",
+      "slug": "holaaa",
+      "destino": "BLOG",
+      "seccion": "NINGUNA",
+      "content": "## no se que poner jeje\n\n| Columna 1 | Columna 2 | Columna 3 |\n| --- | --- | --- |\n| Dato A | Dato B | Dato C |\n| Dato D | Dato E | Dato F |\n### askdashjd\n![Imagen](https://www.lifeder.com/goku-pelado-meme/)\n\n",
+      "tags": [],
+      "status": "PUBLICADO",
+      "created_at": "2026-12-03T16:37:55Z",
+      "published_at": "2026-12-03T16:37:55Z"
+    }
+  ]
+}

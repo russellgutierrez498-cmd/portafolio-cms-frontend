@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect id="Background" width="1440" height="900" fill="#0b1120"/>
+  <g id="Topbar-CMS">
+    <rect x="0" y="0" width="1440" height="58" fill="#090e1c"/>
+    <line x1="0" y1="58" x2="1440" y2="58" stroke="#263349"/>
+    <text x="24" y="36" fill="#f8fafc" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="20" font-weight="700">Russ<tspan fill="#38bdf8">gg</tspan></text>
+    <rect x="104" y="18" width="90" height="24" rx="5" fill="#0f172a" stroke="#263349"/>
+    <text x="116" y="34" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="11">CMS Interno</text>
+    <rect x="920" y="15" width="96" height="28" rx="14" fill="#0d2c26" stroke="#34d399"/>
+    <text x="936" y="33" fill="#34d399" font-family="Cascadia Code, Consolas, monospace" font-size="12">Conectado</text>
+    <rect x="1028" y="14" width="84" height="30" rx="6" fill="#0f172a" stroke="#263349"/>
+    <text x="1044" y="34" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">☀ Claro</text>
+    <rect x="1120" y="14" width="112" height="30" rx="6" fill="#0f172a" stroke="#263349"/>
+    <text x="1134" y="34" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">⚙ Personalizar</text>
+    <rect x="1240" y="14" width="86" height="30" rx="6" fill="#0f172a" stroke="#263349"/>
+    <text x="1254" y="34" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">Enfoque</text>
+    <rect x="1334" y="14" width="82" height="30" rx="6" fill="#0f172a" stroke="#263349"/>
+    <text x="1352" y="34" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">Landing</text>
+  </g>
+
+  <g id="Columna-Izquierda-Navegacion">
+    <rect x="0" y="58" width="330" height="842" fill="#131c31"/>
+    <line x1="330" y1="58" x2="330" y2="900" stroke="#263349"/>
+    <rect x="16" y="74" width="148" height="32" rx="6" fill="#16304b" stroke="#38bdf8"/>
+    <text x="52" y="95" fill="#38bdf8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">Contenidos</text>
+    <rect x="166" y="74" width="148" height="32" rx="6" fill="#0f172a" stroke="#263349"/>
+    <text x="210" y="95" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">Opciones</text>
+    <rect x="16" y="122" width="298" height="38" rx="6" fill="#38bdf8"/>
+    <text x="102" y="146" fill="#07111e" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="700">+ Nuevo contenido</text>
+
+    <text x="16" y="188" fill="#94a3b8" font-family="Cascadia Code, Consolas, monospace" font-size="11" font-weight="700">NAVEGACIÓN</text>
+    <rect x="16" y="200" width="298" height="34" rx="6" fill="#16304b" stroke="#38bdf8"/>
+    <text x="28" y="222" fill="#38bdf8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">Todo el contenido</text>
+    <text x="288" y="222" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="12">11</text>
+    <text x="28" y="256" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">📝 Blog</text>
+    <text x="292" y="256" fill="#94a3b8" font-family="Cascadia Code, Consolas, monospace" font-size="12">3</text>
+    <text x="28" y="288" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">🏠 Landing</text>
+    <text x="292" y="288" fill="#94a3b8" font-family="Cascadia Code, Consolas, monospace" font-size="12">8</text>
+    <text x="44" y="318" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13">Proyectos</text>
+    <text x="44" y="346" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13">Eventos</text>
+    <text x="44" y="374" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13">Certificaciones</text>
+
+    <text x="16" y="416" fill="#94a3b8" font-family="Cascadia Code, Consolas, monospace" font-size="11" font-weight="700">INVENTARIO</text>
+    <rect x="16" y="430" width="298" height="106" rx="8" fill="#0f172a" stroke="#38bdf8"/>
+    <text x="28" y="456" fill="#f8fafc" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="700">Arquitectura con FastAPI</text>
+    <rect x="230" y="440" width="72" height="20" rx="4" fill="#0d2c26" stroke="#34d399"/>
+    <text x="238" y="454" fill="#34d399" font-family="Cascadia Code, Consolas, monospace" font-size="10">PUBLICADO</text>
+    <text x="28" y="476" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="11">/arquitectura-desacoplada-fastapi</text>
+    <rect x="28" y="498" width="54" height="24" rx="4" fill="#131c31" stroke="#263349"/>
+    <text x="38" y="514" fill="#f8fafc" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11">Editar</text>
+    <rect x="88" y="498" width="64" height="24" rx="4" fill="#131c31" stroke="#263349"/>
+    <text x="98" y="514" fill="#fbbf24" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11">Archivar</text>
+
+    <rect x="16" y="548" width="298" height="106" rx="8" fill="#0f172a" stroke="#263349"/>
+    <text x="28" y="574" fill="#f8fafc" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="700">Guía de pruebas en Python</text>
+    <rect x="234" y="558" width="68" height="20" rx="4" fill="#332711" stroke="#fbbf24"/>
+    <text x="242" y="572" fill="#fbbf24" font-family="Cascadia Code, Consolas, monospace" font-size="10">BORRADOR</text>
+    <text x="28" y="594" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="11">/guia-pruebas-python</text>
+    <rect x="28" y="616" width="60" height="24" rx="4" fill="#131c31" stroke="#34d399"/>
+    <text x="36" y="632" fill="#34d399" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11">Publicar</text>
+    <rect x="94" y="616" width="60" height="24" rx="4" fill="#131c31" stroke="#f87171"/>
+    <text x="102" y="632" fill="#f87171" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11">Eliminar</text>
+  </g>
+
+  <g id="Columna-Central-Editor">
+    <text x="356" y="88" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="11">EDITOR</text>
+    <text x="356" y="112" fill="#f8fafc" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="20" font-weight="700">Editar contenido</text>
+    <rect x="756" y="84" width="190" height="24" rx="12" fill="#0d2c26" stroke="#34d399"/>
+    <text x="770" y="100" fill="#34d399" font-family="Cascadia Code, Consolas, monospace" font-size="11">● Autoguardado 10:42:15</text>
+    <line x1="330" y1="128" x2="965" y2="128" stroke="#263349"/>
+
+    <text x="356" y="158" fill="#f8fafc" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">Título *</text>
+    <text x="900" y="158" fill="#94a3b8" font-family="Cascadia Code, Consolas, monospace" font-size="12">42 / 120</text>
+    <text x="356" y="192" fill="#f8fafc" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="24" font-weight="700">Arquitectura desacoplada con FastAPI</text>
+    <line x1="356" y1="204" x2="940" y2="204" stroke="#38bdf8" stroke-width="2"/>
+
+    <rect x="356" y="226" width="584" height="40" rx="6" fill="#131c31" stroke="#263349"/>
+    <text x="372" y="251" fill="#f8fafc" font-family="Cascadia Code, Consolas, monospace" font-size="12">H2   H3   B   I   `c`   [python ▾]   { }   |   • Lista   1. Lista   &gt; Cita   🔗   🖼   ⊞ Tabla</text>
+
+    <rect x="356" y="266" width="584" height="510" rx="6" fill="#0a101f" stroke="#263349"/>
+    <text x="376" y="302" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15">## El enfoque: CMS privado y salida estática</text>
+    <text x="376" y="338" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15">En este proyecto separé la responsabilidad en dos piezas claras:</text>
+    <text x="376" y="374" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15">- **API interna con FastAPI y SQLite**: gestiona borradores e invariantes.</text>
+    <text x="376" y="402" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15">- **Sitio estático**: consume únicamente `data/contenido.json`.</text>
+    <text x="376" y="446" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="14">```python</text>
+    <text x="376" y="472" fill="#e2e8f0" font-family="Cascadia Code, Consolas, monospace" font-size="14">def exportar_sitio_estatico():</text>
+    <text x="376" y="498" fill="#e2e8f0" font-family="Cascadia Code, Consolas, monospace" font-size="14">    return _volcar_documento(ensamblar_documento(items))</text>
+    <text x="376" y="524" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="14">```</text>
+
+    <text x="356" y="800" fill="#94a3b8" font-family="Cascadia Code, Consolas, monospace" font-size="12">86 palabras · 540 caracteres · ~1 min de lectura</text>
+
+    <line x1="330" y1="828" x2="965" y2="828" stroke="#263349"/>
+    <rect x="356" y="844" width="142" height="38" rx="6" fill="#38bdf8"/>
+    <text x="376" y="868" fill="#07111e" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="700">Guardar Cambios</text>
+    <rect x="508" y="844" width="128" height="38" rx="6" fill="#0d2c26" stroke="#34d399"/>
+    <text x="526" y="868" fill="#34d399" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="700">Publicar Ahora</text>
+    <rect x="646" y="844" width="92" height="38" rx="6" fill="#332711" stroke="#fbbf24"/>
+    <text x="666" y="868" fill="#fbbf24" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="700">Archivar</text>
+    <rect x="858" y="844" width="82" height="38" rx="6" fill="#0f172a" stroke="#263349"/>
+    <text x="876" y="868" fill="#f8fafc" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">Limpiar</text>
+  </g>
+
+  <g id="Columna-Derecha-VistaPrevia">
+    <rect x="965" y="58" width="475" height="842" fill="#0f172a"/>
+    <line x1="965" y1="58" x2="965" y2="900" stroke="#263349"/>
+    <text x="988" y="88" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="11">VISTA PREVIA EN VIVO</text>
+    <text x="988" y="110" fill="#94a3b8" font-family="Cascadia Code, Consolas, monospace" font-size="12">Blog · Artículo</text>
+    <rect x="1260" y="80" width="156" height="30" rx="6" fill="#131c31" stroke="#263349"/>
+    <text x="1274" y="100" fill="#38bdf8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="600">Oscuro  |  Claro   🖥 📱</text>
+    <line x1="965" y1="128" x2="1440" y2="128" stroke="#263349"/>
+
+    <rect x="988" y="150" width="428" height="718" rx="10" fill="#0f172a" stroke="#334155"/>
+    <text x="1012" y="186" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="12">28 nov 2026 · 1 min de lectura</text>
+    <text x="1012" y="222" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="22" font-weight="700">Arquitectura desacoplada</text>
+    <text x="1012" y="250" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="22" font-weight="700">con FastAPI</text>
+    <rect x="1012" y="268" width="64" height="22" rx="4" fill="none" stroke="#334155"/>
+    <text x="1024" y="283" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="11">Python</text>
+    <rect x="1084" y="268" width="68" height="22" rx="4" fill="none" stroke="#334155"/>
+    <text x="1094" y="283" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="11">FastAPI</text>
+
+    <text x="1012" y="330" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="17" font-weight="700">El enfoque: CMS privado y salida estática</text>
+    <line x1="1012" y1="340" x2="1392" y2="340" stroke="#334155"/>
+    <text x="1012" y="370" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13">En este proyecto separé la responsabilidad en dos</text>
+    <text x="1012" y="392" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13">piezas muy claras:</text>
+    <text x="1022" y="424" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13">• API interna con FastAPI y SQLite</text>
+    <text x="1022" y="448" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13">• Sitio estático conectado a contenido.json</text>
+
+    <rect x="1012" y="476" width="380" height="84" rx="6" fill="#060a14" stroke="#334155"/>
+    <text x="1338" y="494" fill="#94a3b8" font-family="Cascadia Code, Consolas, monospace" font-size="10">PYTHON</text>
+    <text x="1026" y="518" fill="#e2e8f0" font-family="Cascadia Code, Consolas, monospace" font-size="12">def exportar_sitio_estatico():</text>
+    <text x="1026" y="540" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="12">    return _volcar_documento(...)</text>
+  </g>
+</svg>

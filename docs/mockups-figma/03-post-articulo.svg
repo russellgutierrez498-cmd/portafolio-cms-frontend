@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="980" viewBox="0 0 1440 980">
+  <rect id="Background" width="1440" height="980" fill="#0f172a"/>
+  
+  <g id="Navbar">
+    <rect x="0" y="0" width="1440" height="72" fill="#010215"/>
+    <line x1="0" y1="72" x2="1440" y2="72" stroke="#334155" stroke-width="1"/>
+    <text x="170" y="45" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="22" font-weight="700">Russ<tspan fill="#38bdf8">gg</tspan></text>
+    <text x="760" y="44" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="600">Sobre mí</text><text x="845" y="44" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="600">Lenguajes</text><text x="935" y="44" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="600">Proyectos</text><text x="1025" y="44" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="600">Eventos</text><text x="1105" y="44" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="600">Certificaciones</text><text x="1230" y="44" fill="#38bdf8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="600">Blog</text>
+  </g>
+  <g id="Contenedor-Post">
+    <text x="300" y="128" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="14">← Volver al blog</text>
+    <rect x="300" y="152" width="840" height="650" rx="8" fill="#1e293b" stroke="#334155"/>
+    <g id="Post-Header">
+      <text x="344" y="196" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="13">Publicado el 28 nov 2026   ·   2 min de lectura</text>
+      <text x="344" y="238" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="30" font-weight="700">Arquitectura desacoplada para un portafolio:</text>
+      <text x="344" y="274" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="30" font-weight="700">FastAPI + sitio estático</text>
+      <rect x="344" y="296" width="70" height="26" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="358" y="314" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="12">Python</text>
+      <rect x="424" y="296" width="76" height="26" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="438" y="314" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="12">FastAPI</text>
+      <rect x="510" y="296" width="70" height="26" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="524" y="314" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="12">SQLite</text>
+      <line x1="344" y1="344" x2="1096" y2="344" stroke="#334155"/>
+    </g>
+    <g id="Post-Cuerpo-Markdown">
+      <text x="344" y="384" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16">Construir un portafolio personal no debería obligarte a editar HTML manualmente cada vez</text>
+      <text x="344" y="410" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16">que quieres publicar un artículo nuevo ni exponer una base de datos a internet.</text>
+      <text x="344" y="458" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="22" font-weight="700">El enfoque: CMS privado y salida estática</text>
+      <line x1="344" y1="470" x2="1096" y2="470" stroke="#334155"/>
+      <text x="360" y="504" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15">• API interna con FastAPI y SQLite: gestiona borradores, validaciones e idempotencia.</text>
+      <text x="360" y="532" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15">• Sitio público estático: consume únicamente data/contenido.json.</text>
+      <rect x="344" y="560" width="752" height="104" rx="6" fill="#0b0f19" stroke="#334155"/>
+      <text x="366" y="592" fill="#e2e8f0" font-family="Cascadia Code, Consolas, monospace" font-size="14">def exportar_sitio_estatico():</text>
+      <text x="366" y="616" fill="#e2e8f0" font-family="Cascadia Code, Consolas, monospace" font-size="14">    items = _items_publicados(conn)</text>
+      <text x="366" y="640" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="14">    return _volcar_documento(ensamblar_documento(items))</text>
+      <rect x="344" y="688" width="752" height="64" rx="6" fill="#0f172a"/>
+      <rect x="344" y="688" width="4" height="64" fill="#38bdf8"/>
+      <text x="366" y="726" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15">La simplicidad operativa gana a largo plazo: despliegues instantáneos y seguros.</text>
+    </g>
+    <g id="Navegacion-Articulos">
+      <rect x="300" y="822" width="408" height="74" rx="8" fill="#1e293b" stroke="#334155"/>
+      <text x="322" y="850" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="12">← Artículo anterior</text>
+      <text x="322" y="876" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" font-weight="600">Teorema de Bayes y Gemini en Streamlit</text>
+      <rect x="732" y="822" width="408" height="74" rx="8" fill="#1e293b" stroke="#334155"/>
+      <text x="754" y="850" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="12">Siguiente artículo →</text>
+      <text x="754" y="876" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" font-weight="600">Modelado de datos en VitalDent</text>
+    </g>
+  </g>
+</svg>

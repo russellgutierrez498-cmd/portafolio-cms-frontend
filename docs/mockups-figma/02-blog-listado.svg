@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+  <rect id="Background" width="1440" height="960" fill="#0f172a"/>
+  
+  <g id="Navbar">
+    <rect x="0" y="0" width="1440" height="72" fill="#010215"/>
+    <line x1="0" y1="72" x2="1440" y2="72" stroke="#334155" stroke-width="1"/>
+    <text x="170" y="45" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="22" font-weight="700">Russ<tspan fill="#38bdf8">gg</tspan></text>
+    <text x="760" y="44" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="600">Sobre mí</text><text x="845" y="44" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="600">Lenguajes</text><text x="935" y="44" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="600">Proyectos</text><text x="1025" y="44" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="600">Eventos</text><text x="1105" y="44" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="600">Certificaciones</text><text x="1230" y="44" fill="#38bdf8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="600">Blog</text>
+  </g>
+  <g id="Encabezado-Blog">
+    <text x="170" y="145" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="15">Notas técnicas y aprendizajes</text>
+    <text x="170" y="190" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="34" font-weight="700">Blog</text>
+    <rect x="170" y="200" width="48" height="3" rx="1.5" fill="#38bdf8"/>
+    <text x="170" y="236" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16">Artículos sobre desarrollo de software, arquitectura backend, bases de datos y proyectos reales.</text>
+  </g>
+  <g id="Controles-Busqueda-Filtros">
+    <rect x="170" y="268" width="430" height="44" rx="6" fill="#1e293b" stroke="#334155"/>
+    <text x="188" y="295" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14">Buscar por título, contenido o etiqueta...</text>
+    <text x="1115" y="295" fill="#94a3b8" font-family="Cascadia Code, Consolas, monospace" font-size="13">3 artículos publicados</text>
+    <rect x="170" y="328" width="72" height="30" rx="4" fill="#16304b" stroke="#38bdf8"/>
+    <text x="188" y="348" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="13">Todos</text>
+    <rect x="252" y="328" width="78" height="30" rx="4" fill="#1e293b" stroke="#334155"/>
+    <text x="268" y="348" fill="#94a3b8" font-family="Cascadia Code, Consolas, monospace" font-size="13">Python</text>
+    <rect x="340" y="328" width="84" height="30" rx="4" fill="#1e293b" stroke="#334155"/>
+    <text x="355" y="348" fill="#94a3b8" font-family="Cascadia Code, Consolas, monospace" font-size="13">FastAPI</text>
+    <rect x="434" y="328" width="76" height="30" rx="4" fill="#1e293b" stroke="#334155"/>
+    <text x="452" y="348" fill="#94a3b8" font-family="Cascadia Code, Consolas, monospace" font-size="13">MySQL</text>
+  </g>
+  <g id="Grid-Articulos">
+    <g id="Post-Card-1">
+      <rect x="170" y="390" width="346" height="320" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+      <text x="194" y="424" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="12">28 nov 2026</text>
+      <text x="405" y="424" fill="#94a3b8" font-family="Cascadia Code, Consolas, monospace" font-size="12">2 min lectura</text>
+      <text x="194" y="462" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="19" font-weight="700">Arquitectura desacoplada:</text>
+      <text x="194" y="488" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="19" font-weight="700">FastAPI + sitio estático</text>
+      <text x="194" y="525" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14">Separación entre CMS privado con</text>
+      <text x="194" y="547" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14">SQLite y exportación atómica JSON</text>
+      <text x="194" y="569" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14">para servir el sitio sin backend expuesto.</text>
+      <text x="194" y="645" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="12">Python   FastAPI   SQLite</text>
+      <text x="194" y="682" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="13" font-weight="700">Leer artículo →</text>
+    </g>
+    <g id="Post-Card-2">
+      <rect x="547" y="390" width="346" height="320" rx="8" fill="#1e293b" stroke="#334155"/>
+      <text x="571" y="424" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="12">18 oct 2026</text>
+      <text x="782" y="424" fill="#94a3b8" font-family="Cascadia Code, Consolas, monospace" font-size="12">2 min lectura</text>
+      <text x="571" y="462" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="19" font-weight="700">Teorema de Bayes y Gemini</text>
+      <text x="571" y="488" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="19" font-weight="700">2.5 Flash en Streamlit</text>
+      <text x="571" y="525" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14">Motor estadístico determinista en</text>
+      <text x="571" y="547" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14">Python combinado con explicación</text>
+      <text x="571" y="569" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14">asistida de pruebas de hipótesis.</text>
+      <text x="571" y="645" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="12">Python   Streamlit   Gemini</text>
+      <text x="571" y="682" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="13" font-weight="700">Leer artículo →</text>
+    </g>
+    <g id="Post-Card-3">
+      <rect x="924" y="390" width="346" height="320" rx="8" fill="#1e293b" stroke="#334155"/>
+      <text x="948" y="424" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="12">12 sep 2026</text>
+      <text x="1159" y="424" fill="#94a3b8" font-family="Cascadia Code, Consolas, monospace" font-size="12">2 min lectura</text>
+      <text x="948" y="462" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="19" font-weight="700">Modelado de datos médicos</text>
+      <text x="948" y="488" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="19" font-weight="700">en VitalDent (Java + MySQL)</text>
+      <text x="948" y="525" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14">Diseño relacional para citas,</text>
+      <text x="948" y="547" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14">estados explícitos e índices</text>
+      <text x="948" y="569" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14">desplegados sobre AWS.</text>
+      <text x="948" y="645" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="12">Java   MySQL   AWS</text>
+      <text x="948" y="682" fill="#38bdf8" font-family="Cascadia Code, Consolas, monospace" font-size="13" font-weight="700">Leer artículo →</text>
+    </g>
+  </g>
+  <g id="Footer">
+    <line x1="0" y1="880" x2="1440" y2="880" stroke="#334155"/>
+    <text x="560" y="925" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14">© 2026 Russell. Diseñado y desarrollado desde cero.</text>
+  </g>
+</svg>

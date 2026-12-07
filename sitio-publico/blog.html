@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blog | Russell - Ingeniero en Software</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -25,26 +25,50 @@
     <main>
         <section id="blog" class="blog-seccion">
             <div class="blog-encabezado">
-                <p class="hero-sub">Notas técnicas y aprendizajes</p>
-                <h1 class="titulo-seccion">Blog</h1>
-                <p class="blog-intro">
-                    Artículos sobre desarrollo de software, arquitectura backend, bases de datos y experiencias construyendo proyectos reales.
-                </p>
+                <div class="blog-encabezado-texto">
+                    <p class="hero-sub">Publicaciones técnicas</p>
+                    <h1 class="titulo-seccion">Blog</h1>
+                    <p class="blog-intro">
+                        Notas de ingeniería sobre desarrollo backend, modelado de datos, arquitectura de software y lecciones aprendidas construyendo proyectos reales.
+                    </p>
+                </div>
+                <div class="blog-resumen-global" id="resumen-blog-stats" aria-live="polite"></div>
             </div>
 
             <div class="blog-controles">
                 <div class="blog-barra-superior">
-                    <input
-                        type="search"
-                        id="buscador-blog"
-                        class="blog-buscador"
-                        placeholder="Buscar por título, contenido o etiqueta..."
-                        aria-label="Buscar artículos"
-                    >
-                    <span id="contador-articulos" class="blog-contador">Cargando artículos...</span>
+                    <div class="buscador-wrap">
+                        <svg class="buscador-icono" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                        </svg>
+                        <input
+                            type="search"
+                            id="buscador-blog"
+                            class="blog-buscador"
+                            placeholder="Buscar por título, contenido o tecnología..."
+                            aria-label="Buscar artículos"
+                        >
+                        <button type="button" id="btn-limpiar-busqueda" class="buscador-limpiar oculto" aria-label="Limpiar búsqueda">Limpiar</button>
+                    </div>
+
+                    <div class="blog-barra-derecha">
+                        <label class="orden-wrap" for="orden-blog">
+                            <span class="orden-label">Ordenar</span>
+                            <select id="orden-blog" class="blog-orden">
+                                <option value="recientes">Más recientes</option>
+                                <option value="antiguos">Más antiguos</option>
+                                <option value="lectura">Lectura breve</option>
+                            </select>
+                        </label>
+                        <span id="contador-articulos" class="blog-contador">Cargando...</span>
+                    </div>
                 </div>
-                <div id="filtros-tags" class="blog-tags-filtro" role="group" aria-label="Filtrar por etiqueta"></div>
+
+                <div id="filtros-tags" class="blog-tags-filtro" role="group" aria-label="Filtrar por tema"></div>
             </div>
+
+            <div id="blog-destacado" class="blog-destacado-slot"></div>
 
             <div id="blog-lista" class="blog-grid" aria-live="polite">
                 <div class="estado-mensaje">
@@ -58,7 +82,8 @@
         <p>&copy; 2026 Russell. Diseñado y desarrollado desde cero.</p>
     </footer>
 
-    <script src="js/cms-publico.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/cms-publico.js?v=3"></script>
     <script>
         (function () {
             "use strict";
@@ -68,80 +93,181 @@
                 obtenerArticulos,
                 escaparHtml,
                 formatearFecha,
-                calcularLectura,
+                calcularEstadisticas,
                 extraerResumen,
             } = window.CmsPublico;
 
+            const destacadoEl = document.getElementById("blog-destacado");
             const listaEl = document.getElementById("blog-lista");
             const buscadorEl = document.getElementById("buscador-blog");
+            const btnLimpiarBusqueda = document.getElementById("btn-limpiar-busqueda");
+            const ordenEl = document.getElementById("orden-blog");
             const tagsEl = document.getElementById("filtros-tags");
             const contadorEl = document.getElementById("contador-articulos");
+            const statsEl = document.getElementById("resumen-blog-stats");
 
             const paramsIniciales = new URLSearchParams(window.location.search);
             let etiquetaActiva = paramsIniciales.get("tag") || "";
             let consultaTexto = "";
+            let criterioOrden = "recientes";
             let todosLosArticulos = [];
 
-            function obtenerEtiquetasUnicas(articulos) {
+            const FLECHA_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="13 6 19 12 13 18"></polyline></svg>';
+
+            function sincronizarUrl() {
+                const url = new URL(window.location.href);
+                if (etiquetaActiva) url.searchParams.set("tag", etiquetaActiva);
+                else url.searchParams.delete("tag");
+                window.history.replaceState({}, "", url);
+            }
+
+            function conteoPorEtiquetas(articulos) {
                 const mapa = new Map();
                 for (const articulo of articulos) {
                     const tags = Array.isArray(articulo.tags) ? articulo.tags : [];
                     for (const tag of tags) {
                         const clave = tag.toLocaleLowerCase("es");
-                        if (!mapa.has(clave)) {
-                            mapa.set(clave, tag);
-                        }
+                        const actual = mapa.get(clave);
+                        if (actual) actual.total += 1;
+                        else mapa.set(clave, { nombre: tag, total: 1 });
                     }
                 }
-                return Array.from(mapa.values());
+                return Array.from(mapa.values()).sort((a, b) => b.total - a.total || a.nombre.localeCompare(b.nombre, "es"));
+            }
+
+            function renderizarStatsGlobales() {
+                const etiquetas = conteoPorEtiquetas(todosLosArticulos);
+                statsEl.innerHTML = `
+                    <div class="blog-stat-item">
+                        <span class="blog-stat-num">${todosLosArticulos.length}</span>
+                        <span class="blog-stat-lbl">${todosLosArticulos.length === 1 ? "Artículo" : "Artículos"}</span>
+                    </div>
+                    <div class="blog-stat-item">
+                        <span class="blog-stat-num">${etiquetas.length}</span>
+                        <span class="blog-stat-lbl">${etiquetas.length === 1 ? "Tema" : "Temas"}</span>
+                    </div>
+                `;
             }
 
             function renderizarFiltrosTags() {
-                const etiquetas = obtenerEtiquetasUnicas(todosLosArticulos);
+                const etiquetas = conteoPorEtiquetas(todosLosArticulos);
                 if (!etiquetas.length) {
                     tagsEl.innerHTML = "";
                     return;
                 }
 
                 const botones = [
-                    `<button type="button" class="tag-btn${etiquetaActiva === "" ? " activo" : ""}" data-tag="">Todos</button>`,
-                    ...etiquetas.map((tag) => {
-                        const activo = tag.toLocaleLowerCase("es") === etiquetaActiva.toLocaleLowerCase("es");
-                        return `<button type="button" class="tag-btn${activo ? " activo" : ""}" data-tag="${escaparHtml(tag)}">${escaparHtml(tag)}</button>`;
+                    `<button type="button" class="tag-btn${etiquetaActiva === "" ? " activo" : ""}" data-tag="">Todos <span class="tag-btn-count">${todosLosArticulos.length}</span></button>`,
+                    ...etiquetas.map(({ nombre, total }) => {
+                        const activo = nombre.toLocaleLowerCase("es") === etiquetaActiva.toLocaleLowerCase("es");
+                        return `<button type="button" class="tag-btn${activo ? " activo" : ""}" data-tag="${escaparHtml(nombre)}">${escaparHtml(nombre)} <span class="tag-btn-count">${total}</span></button>`;
                     }),
                 ];
                 tagsEl.innerHTML = botones.join("");
             }
 
+            function ordenarArticulos(lista) {
+                const copia = [...lista];
+                if (criterioOrden === "antiguos") {
+                    return copia.sort((a, b) => String(a.published_at || a.created_at).localeCompare(String(b.published_at || b.created_at)));
+                }
+                if (criterioOrden === "lectura") {
+                    return copia.sort((a, b) => (a.content || "").length - (b.content || "").length);
+                }
+                return copia.sort((a, b) => String(b.published_at || b.created_at).localeCompare(String(a.published_at || a.created_at)));
+            }
+
+            function renderizarTarjeta(articulo) {
+                const fechaIso = articulo.published_at || articulo.created_at;
+                const fechaTexto = formatearFecha(fechaIso);
+                const { palabras, minutos } = calcularEstadisticas(articulo.content);
+                const resumen = extraerResumen(articulo.content, 165);
+                const tags = Array.isArray(articulo.tags) ? articulo.tags : [];
+                const tagsHtml = tags.map((tag) => `<li>${escaparHtml(tag)}</li>`).join("");
+                const url = `post.html?slug=${encodeURIComponent(articulo.slug)}`;
+
+                return `
+                    <article class="blog-card">
+                        <a class="blog-card-enlace" href="${url}">
+                            <div class="blog-card-meta">
+                                <time class="blog-card-fecha" datetime="${escaparHtml(fechaIso || "")}">${escaparHtml(fechaTexto)}</time>
+                                <span>${minutos} min · ${palabras} palabras</span>
+                            </div>
+                            <h2 class="blog-card-titulo">${escaparHtml(articulo.title)}</h2>
+                            <p class="blog-card-resumen">${escaparHtml(resumen)}</p>
+                            <div class="blog-card-pie">
+                                ${tagsHtml ? `<ul class="proyecto-tech">${tagsHtml}</ul>` : ""}
+                                <span class="blog-leer-mas">Leer artículo ${FLECHA_SVG}</span>
+                            </div>
+                        </a>
+                    </article>
+                `;
+            }
+
+            function renderizarDestacado(articulo) {
+                const fechaIso = articulo.published_at || articulo.created_at;
+                const fechaTexto = formatearFecha(fechaIso);
+                const { palabras, minutos } = calcularEstadisticas(articulo.content);
+                const resumen = extraerResumen(articulo.content, 270);
+                const tags = Array.isArray(articulo.tags) ? articulo.tags : [];
+                const tagsHtml = tags.map((tag) => `<li>${escaparHtml(tag)}</li>`).join("");
+                const url = `post.html?slug=${encodeURIComponent(articulo.slug)}`;
+
+                return `
+                    <article class="blog-hero-card">
+                        <a class="blog-hero-enlace" href="${url}">
+                            <div class="blog-hero-etiqueta-fila">
+                                <span class="blog-badge-destacado">Última publicación</span>
+                                <span class="blog-hero-meta">
+                                    <time datetime="${escaparHtml(fechaIso || "")}">${escaparHtml(fechaTexto)}</time>
+                                    <span>·</span>
+                                    <span>${minutos} min de lectura (${palabras} palabras)</span>
+                                </span>
+                            </div>
+                            <h2 class="blog-hero-titulo">${escaparHtml(articulo.title)}</h2>
+                            <p class="blog-hero-resumen">${escaparHtml(resumen)}</p>
+                            <div class="blog-hero-pie">
+                                ${tagsHtml ? `<ul class="proyecto-tech">${tagsHtml}</ul>` : "<span></span>"}
+                                <span class="blog-leer-mas">Leer publicación completa ${FLECHA_SVG}</span>
+                            </div>
+                        </a>
+                    </article>
+                `;
+            }
+
             function renderizarArticulos() {
                 const termino = consultaTexto.trim().toLocaleLowerCase("es");
                 const tagObjetivo = etiquetaActiva.trim().toLocaleLowerCase("es");
+                btnLimpiarBusqueda.classList.toggle("oculto", !consultaTexto);
 
-                const filtrados = todosLosArticulos.filter((articulo) => {
-                    const tags = Array.isArray(articulo.tags) ? articulo.tags : [];
-                    const coincideTag =
-                        !tagObjetivo ||
-                        tags.some((t) => t.toLocaleLowerCase("es") === tagObjetivo);
+                const filtrados = ordenarArticulos(
+                    todosLosArticulos.filter((articulo) => {
+                        const tags = Array.isArray(articulo.tags) ? articulo.tags : [];
+                        const coincideTag =
+                            !tagObjetivo ||
+                            tags.some((t) => t.toLocaleLowerCase("es") === tagObjetivo);
 
-                    if (!coincideTag) return false;
-                    if (!termino) return true;
+                        if (!coincideTag) return false;
+                        if (!termino) return true;
 
-                    const textoBusqueda = [
-                        articulo.title || "",
-                        articulo.content || "",
-                        tags.join(" "),
-                    ]
-                        .join(" ")
-                        .toLocaleLowerCase("es");
+                        const textoBusqueda = [
+                            articulo.title || "",
+                            articulo.content || "",
+                            tags.join(" "),
+                        ]
+                            .join(" ")
+                            .toLocaleLowerCase("es");
 
-                    return textoBusqueda.includes(termino);
-                });
+                        return textoBusqueda.includes(termino);
+                    })
+                );
 
                 const total = filtrados.length;
                 contadorEl.textContent =
-                    total === 1 ? "1 artículo publicado" : `${total} artículos publicados`;
+                    total === 1 ? "1 resultado" : `${total} resultados`;
 
                 if (!todosLosArticulos.length) {
+                    destacadoEl.innerHTML = "";
                     listaEl.innerHTML = `
                         <div class="estado-mensaje">
                             <h2>Aún no hay artículos publicados</h2>
@@ -153,11 +279,12 @@
                 }
 
                 if (!filtrados.length) {
+                    destacadoEl.innerHTML = "";
                     listaEl.innerHTML = `
                         <div class="estado-mensaje">
                             <h2>Sin coincidencias</h2>
                             <p>No se encontraron artículos con los filtros actuales.</p>
-                            <button type="button" id="limpiar-filtros" class="btn-cta">Limpiar filtros</button>
+                            <button type="button" id="limpiar-filtros" class="btn-cta">Restablecer filtros</button>
                         </div>
                     `;
                     const btnLimpiar = document.getElementById("limpiar-filtros");
@@ -165,7 +292,10 @@
                         btnLimpiar.addEventListener("click", () => {
                             etiquetaActiva = "";
                             consultaTexto = "";
+                            criterioOrden = "recientes";
                             buscadorEl.value = "";
+                            ordenEl.value = "recientes";
+                            sincronizarUrl();
                             renderizarFiltrosTags();
                             renderizarArticulos();
                         });
@@ -173,40 +303,21 @@
                     return;
                 }
 
-                listaEl.innerHTML = filtrados
-                    .map((articulo) => {
-                        const fechaIso = articulo.published_at || articulo.created_at;
-                        const fechaTexto = formatearFecha(fechaIso);
-                        const lectura = calcularLectura(articulo.content);
-                        const resumen = extraerResumen(articulo.content);
-                        const tags = Array.isArray(articulo.tags) ? articulo.tags : [];
-                        const tagsHtml = tags.map((tag) => `<li>${escaparHtml(tag)}</li>`).join("");
-                        const url = `post.html?slug=${encodeURIComponent(articulo.slug)}`;
-
-                        return `
-                            <article class="blog-card">
-                                <a class="blog-card-enlace" href="${url}">
-                                    <div class="blog-card-meta">
-                                        <time class="blog-card-fecha" datetime="${escaparHtml(fechaIso || "")}">${escaparHtml(fechaTexto)}</time>
-                                        <span>${lectura} min de lectura</span>
-                                    </div>
-                                    <h2 class="blog-card-titulo">${escaparHtml(articulo.title)}</h2>
-                                    <p class="blog-card-resumen">${escaparHtml(resumen)}</p>
-                                    <div class="blog-card-pie">
-                                        <ul class="proyecto-tech">${tagsHtml}</ul>
-                                        <span class="blog-leer-mas">Leer artículo →</span>
-                                    </div>
-                                </a>
-                            </article>
-                        `;
-                    })
-                    .join("");
+                const mostrarHero = !termino && !tagObjetivo && criterioOrden === "recientes" && filtrados.length > 1;
+                if (mostrarHero) {
+                    destacadoEl.innerHTML = renderizarDestacado(filtrados[0]);
+                    listaEl.innerHTML = filtrados.slice(1).map(renderizarTarjeta).join("");
+                } else {
+                    destacadoEl.innerHTML = "";
+                    listaEl.innerHTML = filtrados.map(renderizarTarjeta).join("");
+                }
             }
 
             tagsEl.addEventListener("click", (evento) => {
                 const boton = evento.target.closest("button[data-tag]");
                 if (!boton) return;
                 etiquetaActiva = boton.getAttribute("data-tag") || "";
+                sincronizarUrl();
                 renderizarFiltrosTags();
                 renderizarArticulos();
             });
@@ -216,10 +327,23 @@
                 renderizarArticulos();
             });
 
+            btnLimpiarBusqueda.addEventListener("click", () => {
+                consultaTexto = "";
+                buscadorEl.value = "";
+                buscadorEl.focus();
+                renderizarArticulos();
+            });
+
+            ordenEl.addEventListener("change", () => {
+                criterioOrden = ordenEl.value;
+                renderizarArticulos();
+            });
+
             async function iniciar() {
                 try {
                     const datos = await cargarContenido();
                     todosLosArticulos = obtenerArticulos(datos);
+                    renderizarStatsGlobales();
                     renderizarFiltrosTags();
                     renderizarArticulos();
                 } catch (error) {

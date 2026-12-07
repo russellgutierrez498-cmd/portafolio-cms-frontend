@@ -4,9 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Artículo | Blog - Russell</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
+
+    <div class="progreso-lectura-barra" aria-hidden="true">
+        <div id="progreso-lectura" class="progreso-lectura-relleno"></div>
+    </div>
 
     <header>
         <nav class="nav-container">
@@ -24,7 +28,22 @@
 
     <main>
         <section class="post-seccion">
-            <a href="blog.html" class="post-volver">← Volver al blog</a>
+            <div class="post-migas">
+                <a href="blog.html" class="post-volver">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="11 18 5 12 11 6"></polyline>
+                    </svg>
+                    <span>Volver al blog</span>
+                </a>
+                <nav class="breadcrumbs" aria-label="Ruta de navegación">
+                    <a href="index.html">Inicio</a>
+                    <span>/</span>
+                    <a href="blog.html">Blog</a>
+                    <span>/</span>
+                    <span id="miga-actual">Artículo</span>
+                </nav>
+            </div>
 
             <div id="post-contenedor" aria-live="polite">
                 <div class="estado-mensaje">
@@ -38,7 +57,8 @@
         <p>&copy; 2026 Russell. Diseñado y desarrollado desde cero.</p>
     </footer>
 
-    <script src="js/cms-publico.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/cms-publico.js?v=3"></script>
     <script>
         (function () {
             "use strict";
@@ -48,11 +68,14 @@
                 obtenerArticulos,
                 escaparHtml,
                 formatearFecha,
-                calcularLectura,
-                renderizarMarkdown,
+                calcularEstadisticas,
+                compilarMarkdown,
+                extraerResumen,
             } = window.CmsPublico;
 
             const contenedorEl = document.getElementById("post-contenedor");
+            const migaEl = document.getElementById("miga-actual");
+            const progresoEl = document.getElementById("progreso-lectura");
 
             function mostrarEstado(titulo, descripcion) {
                 contenedorEl.innerHTML = `
@@ -72,19 +95,141 @@
 
                 const cardAnterior = anterior
                     ? `<a class="post-nav-card" href="post.html?slug=${encodeURIComponent(anterior.slug)}">
-                            <span class="post-nav-etiqueta">← Artículo anterior</span>
+                            <span class="post-nav-etiqueta">Publicación anterior</span>
                             <span class="post-nav-titulo">${escaparHtml(anterior.title)}</span>
                        </a>`
                     : "";
 
                 const cardSiguiente = siguiente
-                    ? `<a class="post-nav-card" href="post.html?slug=${encodeURIComponent(siguiente.slug)}">
-                            <span class="post-nav-etiqueta">Siguiente artículo →</span>
+                    ? `<a class="post-nav-card post-nav-derecha" href="post.html?slug=${encodeURIComponent(siguiente.slug)}">
+                            <span class="post-nav-etiqueta">Siguiente publicación</span>
                             <span class="post-nav-titulo">${escaparHtml(siguiente.title)}</span>
                        </a>`
                     : "";
 
-                return `<nav class="post-navegacion" aria-label="Artículos relacionados">${cardAnterior}${cardSiguiente}</nav>`;
+                return `<nav class="post-navegacion" aria-label="Navegación entre publicaciones">${cardAnterior}${cardSiguiente}</nav>`;
+            }
+
+            function renderizarRelacionados(articulos, actual) {
+                const tagsActual = new Set((actual.tags || []).map((t) => t.toLocaleLowerCase("es")));
+                if (!tagsActual.size) return "";
+
+                const afines = articulos
+                    .filter((item) => item.slug !== actual.slug)
+                    .map((item) => {
+                        const comunes = (item.tags || []).filter((t) => tagsActual.has(t.toLocaleLowerCase("es"))).length;
+                        return { item, comunes };
+                    })
+                    .filter((r) => r.comunes > 0)
+                    .sort((a, b) => b.comunes - a.comunes)
+                    .slice(0, 2);
+
+                if (!afines.length) return "";
+
+                const tarjetas = afines
+                    .map(({ item }) => {
+                        const { minutos } = calcularEstadisticas(item.content);
+                        return `
+                            <a class="post-rel-card" href="post.html?slug=${encodeURIComponent(item.slug)}">
+                                <span class="post-nav-etiqueta">${escaparHtml(formatearFecha(item.published_at || item.created_at))} · ${minutos} min</span>
+                                <strong class="post-nav-titulo">${escaparHtml(item.title)}</strong>
+                                <p class="post-rel-resumen">${escaparHtml(extraerResumen(item.content, 115))}</p>
+                            </a>
+                        `;
+                    })
+                    .join("");
+
+                return `
+                    <section class="post-relacionados" aria-label="Lecturas relacionadas">
+                        <h2 class="post-subtitulo-bloque">Lecturas relacionadas</h2>
+                        <div class="post-navegacion">${tarjetas}</div>
+                    </section>
+                `;
+            }
+
+            function renderizarToc(indice) {
+                if (!indice || indice.length < 2) return "";
+                const enlaces = indice
+                    .map(
+                        (sec) =>
+                            `<li class="toc-item toc-nivel-${sec.nivel}">` +
+                                `<a href="#${escaparHtml(sec.id)}" data-toc-id="${escaparHtml(sec.id)}">${escaparHtml(sec.texto)}</a>` +
+                            `</li>`
+                    )
+                    .join("");
+                return `
+                    <aside class="post-toc" aria-label="Tabla de contenidos">
+                        <div class="post-toc-inner">
+                            <p class="post-toc-titulo">En este artículo</p>
+                            <ul class="post-toc-lista">${enlaces}</ul>
+                        </div>
+                    </aside>
+                `;
+            }
+
+            function configurarInteraccionesLectura(indice) {
+                contenedorEl.addEventListener("click", async (evento) => {
+                    const btnCodigo = evento.target.closest("[data-copy-code]");
+                    if (btnCodigo) {
+                        const pre = btnCodigo.closest(".code-block")?.querySelector("code");
+                        if (!pre || !navigator.clipboard) return;
+                        try {
+                            await navigator.clipboard.writeText(pre.textContent || "");
+                            btnCodigo.textContent = "Copiado";
+                            window.setTimeout(() => { btnCodigo.textContent = "Copiar"; }, 1800);
+                        } catch {
+                            btnCodigo.textContent = "Error";
+                        }
+                        return;
+                    }
+
+                    const btnEnlace = evento.target.closest("#btn-copiar-enlace");
+                    if (btnEnlace && navigator.clipboard) {
+                        try {
+                            await navigator.clipboard.writeText(window.location.href);
+                            btnEnlace.textContent = "Enlace copiado";
+                            window.setTimeout(() => { btnEnlace.textContent = "Copiar enlace"; }, 2000);
+                        } catch {
+                            btnEnlace.textContent = "No disponible";
+                        }
+                    }
+                });
+
+                const articuloEl = contenedorEl.querySelector(".post-articulo");
+                function actualizarProgreso() {
+                    if (!articuloEl) return;
+                    const rect = articuloEl.getBoundingClientRect();
+                    const altoVentana = window.innerHeight || 1;
+                    const recorrido = Math.max(0, -rect.top + altoVentana * 0.35);
+                    const total = Math.max(1, rect.height - altoVentana * 0.5);
+                    const pct = Math.min(100, Math.max(0, (recorrido / total) * 100));
+                    progresoEl.style.width = `${pct}%`;
+                }
+                window.addEventListener("scroll", actualizarProgreso, { passive: true });
+                actualizarProgreso();
+
+                if (indice.length >= 2 && "IntersectionObserver" in window) {
+                    const links = new Map();
+                    contenedorEl.querySelectorAll("[data-toc-id]").forEach((a) => {
+                        links.set(a.getAttribute("data-toc-id"), a);
+                    });
+                    const observer = new IntersectionObserver(
+                        (entradas) => {
+                            for (const entrada of entradas) {
+                                if (entrada.isIntersecting) {
+                                    links.forEach((a) => a.classList.remove("activo"));
+                                    const link = links.get(entrada.target.id);
+                                    if (link) link.classList.add("activo");
+                                }
+                            }
+                        },
+                        { rootMargin: "-90px 0px -65% 0px", threshold: 0 }
+                    );
+                    indice.forEach((sec) => {
+                        const el = document.getElementById(sec.id);
+                        if (el) observer.observe(el);
+                    });
+                }
             }
 
             async function iniciar() {
@@ -117,7 +262,8 @@
                     const articulo = articulos[indice];
                     const fechaIso = articulo.published_at || articulo.created_at;
                     const fechaTexto = formatearFecha(fechaIso);
-                    const lectura = calcularLectura(articulo.content);
+                    const { palabras, minutos } = calcularEstadisticas(articulo.content);
+                    const { html: cuerpoHtml, indice: toc } = compilarMarkdown(articulo.content);
                     const tags = Array.isArray(articulo.tags) ? articulo.tags : [];
                     const tagsHtml = tags
                         .map(
@@ -127,23 +273,40 @@
                         .join("");
 
                     document.title = `${articulo.title} | Blog - Russell`;
+                    migaEl.textContent = articulo.title;
 
+                    const conToc = toc.length >= 2;
                     contenedorEl.innerHTML = `
-                        <article class="post-articulo">
-                            <header class="post-header">
-                                <div class="post-meta">
-                                    <time datetime="${escaparHtml(fechaIso || "")}">Publicado el ${escaparHtml(fechaTexto)}</time>
-                                    <span>${lectura} min de lectura</span>
-                                </div>
-                                <h1 class="post-titulo">${escaparHtml(articulo.title)}</h1>
-                                <ul class="post-tags">${tagsHtml}</ul>
-                            </header>
-                            <div class="post-contenido">
-                                ${renderizarMarkdown(articulo.content)}
+                        <div class="post-layout${conToc ? " con-toc" : ""}">
+                            <div class="post-columna-principal">
+                                <article class="post-articulo">
+                                    <header class="post-header">
+                                        <div class="post-meta">
+                                            <time datetime="${escaparHtml(fechaIso || "")}">Publicado el ${escaparHtml(fechaTexto)}</time>
+                                            <span>${minutos} min de lectura</span>
+                                            <span>${palabras} palabras</span>
+                                        </div>
+                                        <h1 class="post-titulo">${escaparHtml(articulo.title)}</h1>
+                                        ${tagsHtml ? `<ul class="post-tags">${tagsHtml}</ul>` : ""}
+                                    </header>
+                                    <div class="post-contenido">
+                                        ${cuerpoHtml}
+                                    </div>
+                                    <div class="post-pie-autor">
+                                        <div>
+                                            <strong class="post-autor-nombre">Russell</strong>
+                                            <p class="post-autor-rol">Ingeniería en Software · Universidad Politécnica de Chiapas</p>
+                                        </div>
+                                        <button type="button" id="btn-copiar-enlace" class="btn-cta btn-sm-cta">Copiar enlace</button>
+                                    </div>
+                                </article>
+                                ${renderizarNavegacion(articulos, indice)}
+                                ${renderizarRelacionados(articulos, articulo)}
                             </div>
-                        </article>
-                        ${renderizarNavegacion(articulos, indice)}
+                            ${renderizarToc(toc)}
+                        </div>
                     `;
+                    configurarInteraccionesLectura(toc);
                 } catch (error) {
                     console.error(error);
                     document.title = "Error al cargar | Blog - Russell";

@@ -3,7 +3,39 @@
 
   const RUTA_CONTENIDO = "./data/contenido.json";
 
+  function obtenerUrlApiPublica() {
+    const cfg =
+      global.CMS_CONFIG && typeof global.CMS_CONFIG.apiBaseUrl === "string"
+        ? global.CMS_CONFIG.apiBaseUrl.trim().replace(/\/+$/, "")
+        : "";
+    if (cfg) return cfg;
+
+    try {
+      const guardada = (localStorage.getItem("cms_admin_api_url") || "").trim().replace(/\/+$/, "");
+      const host = (global.location && global.location.hostname) || "";
+      const esRemoto = host && host !== "localhost" && host !== "127.0.0.1";
+      if (esRemoto && /^https?:\/\//i.test(guardada) && !/localhost|127\.0\.0\.1/i.test(guardada)) {
+        return guardada;
+      }
+    } catch {
+      /* sin acceso a localStorage */
+    }
+    return "";
+  }
+
   async function cargarContenido() {
+    const apiBase = obtenerUrlApiPublica();
+    if (apiBase) {
+      try {
+        const resRemota = await fetch(`${apiBase}/api/v1/public/contenido.json`, { cache: "no-store" });
+        if (resRemota.ok) {
+          return await resRemota.json();
+        }
+      } catch {
+        /* degradación elegante al archivo estático local */
+      }
+    }
+
     const respuesta = await fetch(RUTA_CONTENIDO, { cache: "no-store" });
     if (!respuesta.ok) {
       throw new Error(`HTTP ${respuesta.status} al cargar ${RUTA_CONTENIDO}`);
@@ -43,11 +75,15 @@
     }).format(fecha);
   }
 
-  function calcularLectura(texto) {
+  function calcularEstadisticas(texto) {
     const limpio = String(texto ?? "").trim();
-    if (!limpio) return 1;
+    if (!limpio) return { palabras: 0, minutos: 1 };
     const palabras = limpio.split(/\s+/).length;
-    return Math.max(1, Math.ceil(palabras / 200));
+    return { palabras, minutos: Math.max(1, Math.ceil(palabras / 200)) };
+  }
+
+  function calcularLectura(texto) {
+    return calcularEstadisticas(texto).minutos;
   }
 
   function extraerResumen(markdown, maxCaracteres = 175) {
@@ -56,6 +92,7 @@
       .replace(/`([^`]+)`/g, "$1")
       .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
       .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/^\|.*\|$/gm, " ")
       .replace(/^#{1,6}\s+/gm, "")
       .replace(/^>\s?/gm, "")
       .replace(/^[-*+]\s+/gm, "")
@@ -67,31 +104,45 @@
     if (plano.length <= maxCaracteres) return plano;
     const recorte = plano.slice(0, maxCaracteres);
     const ultimoEspacio = recorte.lastIndexOf(" ");
-    return (ultimoEspacio > 80 ? recorte.slice(0, ultimoEspacio) : recorte) + "…";
+    return (ultimoEspacio > 80 ? recorte.slice(0, ultimoEspacio) : recorte) + "...";
+  }
+
+  function slugSeccion(texto, vistos) {
+    const base =
+      String(texto ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "seccion";
+    const n = (vistos.get(base) || 0) + 1;
+    vistos.set(base, n);
+    return n === 1 ? `sec-${base}` : `sec-${base}-${n}`;
   }
 
   function esUrlSegura(url) {
-    const limpia = url.trim();
-    return (
-      limpia.startsWith("https://") ||
-      limpia.startsWith("http://") ||
-      limpia.startsWith("/") ||
-      limpia.startsWith("#")
-    );
+    const limpia = String(url ?? "").trim();
+    return /^(https?:\/\/|\/|#)/i.test(limpia);
   }
 
   function formatearInline(textoEscapado) {
-    const codigos = [];
+    const tokens = [];
     let salida = textoEscapado.replace(/`([^`]+)`/g, (_, codigo) => {
-      const indice = codigos.length;
-      codigos.push(`<code>${codigo}</code>`);
-      return `\u0000CODE${indice}\u0000`;
+      tokens.push(`<code>${codigo}</code>`);
+      return `\u0000TOK${tokens.length - 1}\u0000`;
     });
 
-    salida = salida.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (completo, etiqueta, url) => {
-      const decodificada = url.replace(/&amp;/g, "&");
+    salida = salida.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => {
+      const decodificada = url.replace(/&amp;/g, "&").trim();
+      if (!esUrlSegura(decodificada)) return alt;
+      tokens.push(`<img src="${escaparHtml(decodificada)}" alt="${alt}" loading="lazy">`);
+      return `\u0000TOK${tokens.length - 1}\u0000`;
+    });
+
+    salida = salida.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, etiqueta, url) => {
+      const decodificada = url.replace(/&amp;/g, "&").trim();
       if (!esUrlSegura(decodificada)) return etiqueta;
-      const esExterna = decodificada.startsWith("http://") || decodificada.startsWith("https://");
+      const esExterna = /^https?:\/\//i.test(decodificada);
       const attrs = esExterna ? ' target="_blank" rel="noopener noreferrer"' : "";
       return `<a href="${escaparHtml(decodificada)}"${attrs}>${etiqueta}</a>`;
     });
@@ -100,14 +151,32 @@
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
       .replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>");
 
-    return salida.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codigos[Number(idx)]);
+    return salida.replace(/\u0000TOK(\d+)\u0000/g, (_, idx) => tokens[Number(idx)]);
   }
 
-  function renderizarMarkdown(markdown) {
+  function parsearFilaTabla(linea) {
+    return linea
+      .trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map((c) => c.trim());
+  }
+
+  function esSeparadorTabla(linea) {
+    const celdas = parsearFilaTabla(linea);
+    return celdas.length > 0 && celdas.every((c) => /^:?-{3,}:?$/.test(c));
+  }
+
+  function compilarMarkdown(markdown) {
     const normalizado = String(markdown ?? "").replace(/\r\n/g, "\n").trim();
-    if (!normalizado) return "<p>Este artículo no tiene contenido disponible.</p>";
+    if (!normalizado) {
+      return { html: "<p>Este artículo no tiene contenido disponible.</p>", indice: [] };
+    }
 
     const bloques = [];
+    const indice = [];
+    const vistos = new Map();
     const lineas = normalizado.split("\n");
     let i = 0;
 
@@ -120,6 +189,7 @@
       }
 
       if (linea.trim().startsWith("```")) {
+        const lenguaje = linea.trim().slice(3).trim() || "codigo";
         const codigoLineas = [];
         i += 1;
         while (i < lineas.length && !lineas[i].trim().startsWith("```")) {
@@ -127,7 +197,13 @@
           i += 1;
         }
         i += 1;
-        bloques.push(`<pre><code>${codigoLineas.join("\n")}</code></pre>`);
+        bloques.push(
+          `<div class="code-block">` +
+            `<div class="code-header"><span class="code-lang">${escaparHtml(lenguaje)}</span>` +
+            `<button type="button" class="code-copy-btn" data-copy-code>Copiar</button></div>` +
+            `<pre><code>${codigoLineas.join("\n")}</code></pre>` +
+          `</div>`
+        );
         continue;
       }
 
@@ -137,10 +213,41 @@
         continue;
       }
 
+      if (
+        linea.includes("|") &&
+        i + 1 < lineas.length &&
+        lineas[i + 1].includes("|") &&
+        esSeparadorTabla(lineas[i + 1])
+      ) {
+        const cabeceras = parsearFilaTabla(linea);
+        i += 2;
+        const filas = [];
+        while (i < lineas.length && lineas[i].includes("|") && lineas[i].trim()) {
+          filas.push(parsearFilaTabla(lineas[i]));
+          i += 1;
+        }
+        const ths = cabeceras.map((c) => `<th>${formatearInline(escaparHtml(c))}</th>`).join("");
+        const trs = filas
+          .map(
+            (f) =>
+              `<tr>${cabeceras
+                .map((_, k) => `<td>${formatearInline(escaparHtml(f[k] || ""))}</td>`)
+                .join("")}</tr>`
+          )
+          .join("");
+        bloques.push(`<div class="tabla-wrap"><table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`);
+        continue;
+      }
+
       const matchTitulo = linea.match(/^(#{1,4})\s+(.+)$/);
       if (matchTitulo) {
         const nivel = Math.min(4, Math.max(2, matchTitulo[1].length));
-        bloques.push(`<h${nivel}>${formatearInline(escaparHtml(matchTitulo[2].trim()))}</h${nivel}>`);
+        const textoLimpio = matchTitulo[2].trim();
+        const id = slugSeccion(textoLimpio, vistos);
+        if (nivel <= 3) {
+          indice.push({ id, texto: textoLimpio.replace(/[`*_]/g, ""), nivel });
+        }
+        bloques.push(`<h${nivel} id="${escaparHtml(id)}">${formatearInline(escaparHtml(textoLimpio))}</h${nivel}>`);
         i += 1;
         continue;
       }
@@ -194,7 +301,11 @@
       bloques.push(`<p>${parrafo.join(" ")}</p>`);
     }
 
-    return bloques.join("\n");
+    return { html: bloques.join("\n"), indice };
+  }
+
+  function renderizarMarkdown(markdown) {
+    return compilarMarkdown(markdown).html;
   }
 
   global.CmsPublico = {
@@ -202,8 +313,10 @@
     obtenerArticulos,
     escaparHtml,
     formatearFecha,
+    calcularEstadisticas,
     calcularLectura,
     extraerResumen,
+    compilarMarkdown,
     renderizarMarkdown,
   };
 })(window);

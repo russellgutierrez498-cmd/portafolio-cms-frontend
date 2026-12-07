@@ -3,16 +3,17 @@
 
   const STORAGE_URL = "cms_admin_api_url";
   const STORAGE_TOKEN = "cms_admin_api_token";
-  const STORAGE_PREFS = "cms_admin_prefs_v3";
-  const STORAGE_AUTOSAVE = "cms_admin_autosave_v1";
+  const STORAGE_USER = "cms_admin_username";
+  const STORAGE_PREFS = "cms_admin_prefs_v4";
+  const STORAGE_AUTOSAVE = "cms_admin_autosave_v2";
   const STORAGE_META = "cms_admin_meta_v1";
 
   const ACENTOS = {
-    sky: { dark: ["#38bdf8", "#0ea5e9", "rgba(56, 189, 248, 0.14)"], light: ["#0284c7", "#0369a1", "rgba(2, 132, 199, 0.11)"] },
-    emerald: { dark: ["#34d399", "#10b981", "rgba(52, 211, 153, 0.14)"], light: ["#059669", "#047857", "rgba(5, 150, 105, 0.11)"] },
-    violet: { dark: ["#a78bfa", "#8b5cf6", "rgba(167, 139, 250, 0.16)"], light: ["#7c3aed", "#6d28d9", "rgba(124, 58, 237, 0.11)"] },
-    amber: { dark: ["#fbbf24", "#f59e0b", "rgba(251, 191, 36, 0.14)"], light: ["#d97706", "#b45309", "rgba(217, 119, 6, 0.11)"] },
-    rose: { dark: ["#f472b6", "#ec4899", "rgba(244, 114, 182, 0.15)"], light: ["#db2777", "#be185d", "rgba(219, 39, 119, 0.11)"] },
+    sky: { dark: ["#38bdf8", "#0ea5e9", "rgba(56, 189, 248, 0.13)"], light: ["#0284c7", "#0369a1", "rgba(2, 132, 199, 0.1)"] },
+    emerald: { dark: ["#34d399", "#10b981", "rgba(52, 211, 153, 0.13)"], light: ["#059669", "#047857", "rgba(5, 150, 105, 0.1)"] },
+    violet: { dark: ["#a78bfa", "#8b5cf6", "rgba(167, 139, 250, 0.15)"], light: ["#7c3aed", "#6d28d9", "rgba(124, 58, 237, 0.1)"] },
+    amber: { dark: ["#fbbf24", "#f59e0b", "rgba(251, 191, 36, 0.13)"], light: ["#d97706", "#b45309", "rgba(217, 119, 6, 0.1)"] },
+    rose: { dark: ["#f472b6", "#ec4899", "rgba(244, 114, 182, 0.14)"], light: ["#db2777", "#be185d", "rgba(219, 39, 119, 0.1)"] },
   };
 
   const TIPOGRAFIAS = {
@@ -27,7 +28,9 @@
     font: "sans",
     fontSize: 15,
     densidad: "comoda",
-    enfoque: false,
+    mostrarAjustes: true,
+    mostrarPreview: true,
+    previewMode: "articulo",
     previewBg: "dark",
     previewDevice: "desktop",
   };
@@ -36,27 +39,40 @@
     BLOG: [
       "## Contexto del problema",
       "",
-      "Describe qué motivó este artículo y qué aprenderá el lector.",
+      "Describe qué motivó este artículo y el enfoque técnico utilizado.",
       "",
-      "## Solución implementada",
+      "## Implementación",
       "",
-      "- **Punto clave 1**: detalle técnico.",
-      "- **Punto clave 2**: decisión de arquitectura.",
+      "- **Componente principal**: responsabilidad y diseño.",
+      "- **Validación**: criterios para garantizar consistencia.",
       "",
       "```python",
-      "def ejemplo():",
-      '    return "Hola CMS"',
+      "def procesar_datos(entrada: list[str]) -> int:",
+      "    return len(entrada)",
       "```",
       "",
-      "> Conclusión o aprendizaje principal.",
+      "> Conclusión técnica o aprendizaje clave.",
     ].join("\n"),
-    PROYECTO: "Aplicación web desarrollada para resolver [problema]. Incluye [funcionalidad principal] e integración con [tecnología clave].",
-    EVENTO: "Participación en [nombre del evento], enfocada en [temática] y el desarrollo de [resultado].",
+    PROYECTO: "Aplicación desarrollada para resolver [problema]. Integra [tecnología principal] y funcionalidades de [módulos clave].",
+    EVENTO: "Participación en [nombre del evento], desarrollando [solución o ponencia] enfocada en [área tecnológica].",
     CERTIFICACION: "Entidad emisora — Fecha de obtención: DD/MM/AAAA",
-    PERFIL: "Soy estudiante de Ingeniería en Software en [universidad]. Me especializo en [áreas] buscando construir software claro, eficiente y escalable.",
+    PERFIL: "Soy estudiante de Ingeniería en Software en [universidad]. Desarrollo plataformas web, bases de datos y software enfocado en eficiencia y claridad.",
   };
 
-  const ETIQUETAS_SECCION = {
+  const TITULOS_NAV = {
+    resumen: ["Resumen operativo", "Panel general"],
+    BLOG: ["Publicaciones", "Artículos del Blog"],
+    LANDING: ["Sitio principal", "Landing completa"],
+    "LANDING:PERFIL": ["Landing", "Perfil principal"],
+    "LANDING:PROYECTO": ["Landing", "Proyectos"],
+    "LANDING:EVENTO": ["Landing", "Eventos"],
+    "LANDING:CERTIFICACION": ["Landing", "Certificaciones"],
+    "STATUS:BORRADOR": ["Filtro por estado", "Borradores"],
+    "STATUS:PUBLICADO": ["Filtro por estado", "Publicados"],
+    "STATUS:ARCHIVADO": ["Filtro por estado", "Archivados"],
+  };
+
+  const ETIQUETAS_PREVIEW = {
     NINGUNA: "Blog · Artículo",
     PERFIL: "Landing · Perfil",
     PROYECTO: "Landing · Proyecto",
@@ -65,14 +81,18 @@
   };
 
   const estado = {
+    token: "",
+    username: "",
     items: [],
+    catalogo: [],
     total: 0,
     limit: 50,
     offset: 0,
-    nav: { destino: "", seccion: "" },
-    statusFiltro: "",
+    navClave: "resumen",
+    vistaActiva: "explorador",
     editando: null,
     soloLectura: false,
+    cambiosSinGuardar: false,
     slugEditadoManualmente: false,
     idempotencyActual: null,
     ultimaHuellaPost: null,
@@ -85,50 +105,71 @@
   const $ = (id) => document.getElementById(id);
 
   const els = {
-    app: $("app"),
+    pantallaLogin: $("pantalla-login"),
+    formLogin: $("form-login"),
+    loginUsername: $("login-username"),
+    loginPassword: $("login-password"),
+    btnTogglePass: $("btn-toggle-pass"),
+    btnSubmitLogin: $("btn-submit-login"),
+    loginError: $("login-error"),
+    apiUrl: $("api-url"),
+    apiTokenDirecto: $("api-token-directo"),
+    btnUsarToken: $("btn-usar-token"),
+    btnTemaLogin: $("btn-tema-login"),
+
+    cmsShell: $("cms-shell"),
+    navSidebar: $("nav-sidebar"),
+    btnNuevoSidebar: $("btn-nuevo-sidebar"),
     btnTema: $("btn-tema"),
-    iconoTema: $("icono-tema"),
     textoTema: $("texto-tema"),
     btnPersonalizar: $("btn-personalizar"),
-    btnModoEnfoque: $("btn-modo-enfoque"),
+    usuarioActivo: $("usuario-activo"),
     estadoConexion: $("estado-conexion"),
+    btnCerrarSesion: $("btn-cerrar-sesion"),
 
-    drawer: $("drawer-personalizacion"),
-    btnCerrarDrawer: $("btn-cerrar-drawer"),
-    btnListoDrawer: $("btn-listo-drawer"),
-    btnResetPrefs: $("btn-reset-prefs"),
-    rangoFontSize: $("rango-font-size"),
-    valorFontSize: $("valor-font-size"),
-
-    conexionBox: $("conexion-box"),
-    authResumen: $("auth-resumen"),
-    apiUrl: $("api-url"),
-    apiToken: $("api-token"),
-    btnToggleToken: $("btn-toggle-token"),
-    btnConectar: $("btn-conectar"),
-    btnLimpiarToken: $("btn-limpiar-token"),
-
-    panelContenidos: $("panel-contenidos"),
-    panelAjustes: $("panel-ajustes"),
-    btnNuevo: $("btn-nuevo"),
-    navContenidos: $("nav-contenidos"),
-    chipsEstado: $("chips-estado"),
-    filtroBuscar: $("filtro-buscar"),
-    filtroLimit: $("filtro-limit"),
-    resumenTotal: $("resumen-total"),
+    vistaExplorador: $("vista-explorador"),
+    exploradorEyebrow: $("explorador-eyebrow"),
+    exploradorTitulo: $("explorador-titulo"),
+    btnSincronizar: $("btn-sincronizar"),
     btnRecargar: $("btn-recargar"),
-    listaItems: $("lista-items"),
+    btnNuevoHeader: $("btn-nuevo-header"),
+    bloqueResumenKpis: $("bloque-resumen-kpis"),
+    bloqueAtajos: $("bloque-atajos"),
+    kpiTotal: $("kpi-total"),
+    kpiPublicados: $("kpi-publicados"),
+    kpiBorradores: $("kpi-borradores"),
+    kpiArchivados: $("kpi-archivados"),
+    filtroBuscar: $("filtro-buscar"),
+    filtroStatus: $("filtro-status"),
+    filtroOrden: $("filtro-orden"),
+    filtroLimit: $("filtro-limit"),
+    btnLimpiarFiltros: $("btn-limpiar-filtros"),
+    tablaItems: $("tabla-items"),
+    resumenTotal: $("resumen-total"),
     btnPrev: $("btn-prev-pagina"),
     btnNext: $("btn-next-pagina"),
     infoPagina: $("info-pagina"),
 
-    btnRestaurarAutosave: $("btn-restaurar-autosave"),
+    vistaEstudio: $("vista-estudio"),
+    btnVolverListado: $("btn-volver-listado"),
+    tituloFormulario: $("titulo-formulario"),
     badgeModo: $("badge-modo"),
+    estadoAutosave: $("estado-autosave"),
+    btnRestaurarAutosave: $("btn-restaurar-autosave"),
+    btnToggleAjustes: $("btn-toggle-ajustes"),
+    btnTogglePreview: $("btn-toggle-preview"),
+    btnGuardar: $("btn-guardar"),
+    btnGuardarPublicar: $("btn-guardar-publicar"),
+    btnDuplicarEditor: $("btn-duplicar-editor"),
+    btnArchivarEditor: $("btn-archivar-editor"),
+    btnEliminarEditor: $("btn-eliminar-editor"),
+
+    editItemId: $("edit-item-id"),
+    destino: $("campo-destino"),
+    seccion: $("campo-seccion"),
     slug: $("campo-slug"),
     notaSlug: $("nota-slug"),
     btnRegenerarSlug: $("btn-regenerar-slug"),
-    destino: $("campo-destino"),
-    seccion: $("campo-seccion"),
     selectPlantilla: $("select-plantilla"),
     tags: $("campo-tags"),
     contadorTags: $("contador-tags"),
@@ -144,9 +185,6 @@
     priority: $("campo-priority"),
     scheduledAt: $("campo-scheduled-at"),
 
-    tituloFormulario: $("titulo-formulario"),
-    estadoAutosave: $("estado-autosave"),
-    editItemId: $("edit-item-id"),
     bannerSoloLectura: $("banner-solo-lectura"),
     title: $("campo-title"),
     contadorTitulo: $("contador-titulo"),
@@ -158,19 +196,22 @@
     imgAlt: $("img-alt"),
     btnInsertarImagen: $("btn-insertar-imagen"),
     btnCancelarImagen: $("btn-cancelar-imagen"),
+    btnCopiarMd: $("btn-copiar-md"),
+    btnResetForm: $("btn-reset-form"),
     content: $("campo-content"),
     metricasTexto: $("metricas-texto"),
     notaContent: $("nota-content"),
 
-    btnGuardar: $("btn-guardar"),
-    btnGuardarPublicar: $("btn-guardar-publicar"),
-    btnArchivarEditor: $("btn-archivar-editor"),
-    btnDuplicarEditor: $("btn-duplicar-editor"),
-    btnEliminarEditor: $("btn-eliminar-editor"),
-    btnResetForm: $("btn-reset-form"),
-
     previewEtiqueta: $("preview-etiqueta"),
+    grupoModoPreviewBlog: $("grupo-modo-preview-blog"),
     previewSitio: $("preview-sitio"),
+
+    drawer: $("drawer-personalizacion"),
+    btnCerrarDrawer: $("btn-cerrar-drawer"),
+    btnListoDrawer: $("btn-listo-drawer"),
+    btnResetPrefs: $("btn-reset-prefs"),
+    rangoFontSize: $("rango-font-size"),
+    valorFontSize: $("valor-font-size"),
 
     modalConfirmar: $("modal-confirmar"),
     modalConfirmarTitulo: $("modal-confirmar-titulo"),
@@ -244,9 +285,26 @@
     return { palabras, minutos: Math.max(1, Math.ceil(palabras / 200)) };
   }
 
+  function extraerResumenPlano(markdown, max = 155) {
+    const plano = String(markdown ?? "")
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/^\|.*\|$/gm, " ")
+      .replace(/^#{1,6}\s+/gm, "")
+      .replace(/^>\s?/gm, "")
+      .replace(/^[-*+]\s+/gm, "")
+      .replace(/^\d+\.\s+/gm, "")
+      .replace(/[*_~]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (plano.length <= max) return plano;
+    return plano.slice(0, max).trimEnd() + "...";
+  }
+
   function esUrlSegura(url) {
-    const limpia = String(url ?? "").trim();
-    return /^(https?:\/\/|\/|#)/i.test(limpia);
+    return /^(https?:\/\/|\/|#)/i.test(String(url ?? "").trim());
   }
 
   function mostrarToast(mensaje, tipo = "info") {
@@ -254,7 +312,7 @@
     toast.className = `toast ${tipo === "ok" ? "toast-ok" : tipo === "error" ? "toast-error" : ""}`;
     toast.textContent = mensaje;
     els.toastContainer.appendChild(toast);
-    window.setTimeout(() => toast.remove(), 4500);
+    window.setTimeout(() => toast.remove(), 4200);
   }
 
   function leerMapaLocal(clave) {
@@ -306,7 +364,7 @@
 
   function renderizarMarkdown(markdown) {
     const normalizado = String(markdown ?? "").replace(/\r\n/g, "\n").trim();
-    if (!normalizado) return '<p class="sim-vacio">Empieza a escribir para ver el contenido renderizado aquí.</p>';
+    if (!normalizado) return '<p class="sim-vacio">Empieza a redactar en el panel central para previsualizar el resultado.</p>';
 
     const bloques = [];
     const lineas = normalizado.split("\n");
@@ -413,7 +471,7 @@
     return bloques.join("\n");
   }
 
-  /* --- PREFERENCIAS Y TEMA --- */
+  /* --- PREFERENCIAS Y TEMAS --- */
   function cargarPreferencias() {
     try {
       const g = JSON.parse(localStorage.getItem(STORAGE_PREFS) || "{}");
@@ -424,11 +482,13 @@
       const tam = Number(g.fontSize);
       if (Number.isFinite(tam) && tam >= 13 && tam <= 20) estado.prefs.fontSize = tam;
       if (g.densidad === "comoda" || g.densidad === "compacta") estado.prefs.densidad = g.densidad;
-      if (typeof g.enfoque === "boolean") estado.prefs.enfoque = g.enfoque;
+      if (typeof g.mostrarAjustes === "boolean") estado.prefs.mostrarAjustes = g.mostrarAjustes;
+      if (typeof g.mostrarPreview === "boolean") estado.prefs.mostrarPreview = g.mostrarPreview;
+      if (g.previewMode === "articulo" || g.previewMode === "tarjeta") estado.prefs.previewMode = g.previewMode;
       if (g.previewBg === "dark" || g.previewBg === "light") estado.prefs.previewBg = g.previewBg;
       if (g.previewDevice === "desktop" || g.previewDevice === "mobile") estado.prefs.previewDevice = g.previewDevice;
     } catch {
-      // Se mantienen los valores por defecto.
+      // Mantiene valores por defecto.
     }
   }
 
@@ -437,8 +497,7 @@
     const raiz = document.documentElement;
 
     raiz.setAttribute("data-theme", p.tema);
-    els.iconoTema.textContent = p.tema === "dark" ? "☀️" : "🌙";
-    els.textoTema.textContent = p.tema === "dark" ? "Claro" : "Oscuro";
+    els.textoTema.textContent = p.tema === "dark" ? "Modo claro" : "Modo oscuro";
 
     const paleta = ACENTOS[p.acento][p.tema];
     raiz.style.setProperty("--acento", paleta[0]);
@@ -450,13 +509,17 @@
     els.rangoFontSize.value = String(p.fontSize);
     els.valorFontSize.textContent = `${p.fontSize}px`;
     document.body.classList.toggle("densidad-compacta", p.densidad === "compacta");
-    document.body.classList.toggle("workspace-enfoque", p.enfoque);
-    els.btnModoEnfoque.classList.toggle("activo", p.enfoque);
+
+    els.vistaEstudio.classList.toggle("sin-ajustes", !p.mostrarAjustes);
+    els.vistaEstudio.classList.toggle("sin-preview", !p.mostrarPreview);
+    els.btnToggleAjustes.classList.toggle("activo", p.mostrarAjustes);
+    els.btnTogglePreview.classList.toggle("activo", p.mostrarPreview);
 
     document.querySelectorAll("[data-pref-tema]").forEach((b) => b.classList.toggle("activo", b.dataset.prefTema === p.tema));
     document.querySelectorAll("[data-acento]").forEach((b) => b.classList.toggle("activo", b.dataset.acento === p.acento));
     document.querySelectorAll("[data-pref-font]").forEach((b) => b.classList.toggle("activo", b.dataset.prefFont === p.font));
     document.querySelectorAll("[data-pref-densidad]").forEach((b) => b.classList.toggle("activo", b.dataset.prefDensidad === p.densidad));
+    document.querySelectorAll("[data-preview-mode]").forEach((b) => b.classList.toggle("activo", b.dataset.previewMode === p.previewMode));
     document.querySelectorAll("[data-preview-bg]").forEach((b) => b.classList.toggle("activo", b.dataset.previewBg === p.previewBg));
     document.querySelectorAll("[data-preview-device]").forEach((b) => b.classList.toggle("activo", b.dataset.previewDevice === p.previewDevice));
 
@@ -470,7 +533,159 @@
     els.btnPersonalizar.setAttribute("aria-expanded", String(abrir));
   }
 
-  /* --- METADATOS SEO LOCALES --- */
+  /* --- CONEXIÓN Y AUTENTICACIÓN --- */
+  function obtenerBaseUrl() {
+    return (els.apiUrl.value || "http://127.0.0.1:8000").trim().replace(/\/+$/, "");
+  }
+
+  function extraerMensajeError(cuerpo, status) {
+    if (cuerpo && typeof cuerpo === "object") {
+      if (typeof cuerpo.detail === "string") return cuerpo.detail;
+      if (Array.isArray(cuerpo.detail)) {
+        const mensajes = cuerpo.detail
+          .map((d) => {
+            const loc = Array.isArray(d.loc) ? d.loc.slice(1).join(".") : "";
+            return loc ? `${loc}: ${d.msg}` : d.msg;
+          })
+          .filter(Boolean);
+        if (mensajes.length) return mensajes.join(" | ");
+      }
+    }
+    return `Error HTTP ${status}`;
+  }
+
+  function mostrarPantallaLogin(mensajeError = "") {
+    els.cmsShell.classList.add("oculto");
+    els.pantallaLogin.classList.remove("oculto");
+    if (mensajeError) {
+      els.loginError.textContent = mensajeError;
+      els.loginError.classList.remove("oculto");
+    } else {
+      els.loginError.classList.add("oculto");
+    }
+  }
+
+  function entrarAlShell(username) {
+    estado.username = username || "admin";
+    els.usuarioActivo.textContent = estado.username;
+    els.estadoConexion.textContent = "Sesión activa";
+    els.loginError.classList.add("oculto");
+    els.pantallaLogin.classList.add("oculto");
+    els.cmsShell.classList.remove("oculto");
+  }
+
+  async function apiFetch(ruta, opciones = {}) {
+    if (!estado.token) {
+      mostrarPantallaLogin("Inicia sesión para continuar.");
+      throw new Error("Sesión no iniciada.");
+    }
+
+    const headers = { Authorization: `Bearer ${estado.token}`, ...(opciones.headers || {}) };
+    if (opciones.body !== undefined && !headers["Content-Type"]) {
+      headers["Content-Type"] = "application/json; charset=utf-8";
+    }
+
+    let respuesta;
+    try {
+      respuesta = await fetch(`${obtenerBaseUrl()}${ruta}`, { ...opciones, headers });
+    } catch {
+      els.estadoConexion.textContent = "Sin conexión";
+      throw new Error(`No se pudo conectar con ${obtenerBaseUrl()}. Verifica que Uvicorn esté en ejecución.`);
+    }
+
+    if (respuesta.status === 401) {
+      cerrarSesion("Tu sesión expiró o las credenciales cambiaron. Vuelve a iniciar sesión.");
+      throw new Error("Sesión expirada (401).");
+    }
+
+    els.estadoConexion.textContent = "Sesión activa";
+    if (respuesta.status === 204) return null;
+
+    let datos = null;
+    const texto = await respuesta.text();
+    if (texto) {
+      try {
+        datos = JSON.parse(texto);
+      } catch {
+        datos = { detail: texto };
+      }
+    }
+    if (!respuesta.ok) throw new Error(extraerMensajeError(datos, respuesta.status));
+    return datos;
+  }
+
+  async function iniciarSesionConCredenciales(evento) {
+    evento.preventDefault();
+    const username = els.loginUsername.value.trim();
+    const password = els.loginPassword.value;
+
+    if (!username || !password) {
+      mostrarPantallaLogin("Ingresa tu usuario y contraseña.");
+      return;
+    }
+
+    els.btnSubmitLogin.disabled = true;
+    localStorage.setItem(STORAGE_URL, obtenerBaseUrl());
+
+    try {
+      const res = await fetch(`${obtenerBaseUrl()}/api/v1/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+        body: JSON.stringify({ username, password }),
+      });
+      const datos = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        mostrarPantallaLogin(extraerMensajeError(datos, res.status));
+        return;
+      }
+
+      estado.token = datos.access_token;
+      localStorage.setItem(STORAGE_TOKEN, datos.access_token);
+      localStorage.setItem(STORAGE_USER, datos.username);
+      els.loginPassword.value = "";
+      entrarAlShell(datos.username);
+      await refrescarTodo();
+      mostrarToast(`Bienvenido, ${datos.username}.`, "ok");
+    } catch {
+      mostrarPantallaLogin(`No se pudo conectar con FastAPI en ${obtenerBaseUrl()}.`);
+    } finally {
+      els.btnSubmitLogin.disabled = false;
+    }
+  }
+
+  async function autenticarConTokenDirecto() {
+    const token = els.apiTokenDirecto.value.trim();
+    if (!token) {
+      mostrarPantallaLogin("Ingresa un token API válido en el campo avanzado.");
+      return;
+    }
+    localStorage.setItem(STORAGE_URL, obtenerBaseUrl());
+    estado.token = token;
+    try {
+      const me = await apiFetch("/api/v1/auth/me");
+      localStorage.setItem(STORAGE_TOKEN, token);
+      localStorage.setItem(STORAGE_USER, me.username);
+      els.apiTokenDirecto.value = "";
+      entrarAlShell(me.username);
+      await refrescarTodo();
+      mostrarToast("Conectado mediante token API.", "ok");
+    } catch (e) {
+      estado.token = "";
+      mostrarPantallaLogin(e.message);
+    }
+  }
+
+  function cerrarSesion(motivo = "") {
+    estado.token = "";
+    estado.username = "";
+    estado.items = [];
+    estado.catalogo = [];
+    localStorage.removeItem(STORAGE_TOKEN);
+    mostrarVista("explorador", true);
+    mostrarPantallaLogin(motivo);
+  }
+
+  /* --- METADATOS LOCALES Y AUTOGUARDADO --- */
   function leerMetadataItem(itemId) {
     return leerMapaLocal(STORAGE_META)[itemId] || { excerpt: "", coverUrl: "", featured: false, priority: 0, scheduledAt: "" };
   }
@@ -514,13 +729,13 @@
     els.coverPreviewImg.src = url;
   }
 
-  /* --- AUTOGUARDADO --- */
   function claveAutosave() {
     return estado.editando ? estado.editando.item_id : "__new__";
   }
 
   function programarAutosave() {
     if (estado.soloLectura) return;
+    estado.cambiosSinGuardar = true;
     window.clearTimeout(estado.timerAutosave);
     estado.timerAutosave = window.setTimeout(() => {
       const snap = {
@@ -531,14 +746,13 @@
         tags: els.tags.value,
         content: els.content.value,
         meta: capturarMetadata(),
-        guardadoEn: new Date().toISOString(),
       };
       if (!estado.editando && !snap.title.trim() && !snap.content.trim() && !snap.tags.trim()) return;
       const mapa = leerMapaLocal(STORAGE_AUTOSAVE);
       mapa[claveAutosave()] = snap;
       localStorage.setItem(STORAGE_AUTOSAVE, JSON.stringify(mapa));
       const hora = new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date());
-      els.estadoAutosave.textContent = `● Autoguardado local ${hora}`;
+      els.estadoAutosave.textContent = `Autoguardado ${hora}`;
       els.estadoAutosave.classList.remove("inactivo");
     }, 450);
   }
@@ -547,7 +761,8 @@
     const mapa = leerMapaLocal(STORAGE_AUTOSAVE);
     delete mapa[clave];
     localStorage.setItem(STORAGE_AUTOSAVE, JSON.stringify(mapa));
-    els.estadoAutosave.textContent = "Sin cambios pendientes";
+    estado.cambiosSinGuardar = false;
+    els.estadoAutosave.textContent = "Sin cambios locales";
     els.estadoAutosave.classList.add("inactivo");
     verificarBotonRestaurar();
   }
@@ -571,125 +786,108 @@
     aplicarMetadata(snap.meta);
     refrescarCamposDerivados();
     els.btnRestaurarAutosave.classList.add("oculto");
-    mostrarToast("Borrador autoguardado restaurado.", "ok");
+    mostrarToast("Borrador local restaurado.", "ok");
   }
 
-  /* --- API --- */
-  function obtenerBaseUrl() {
-    return (els.apiUrl.value || "http://127.0.0.1:8000").trim().replace(/\/+$/, "");
-  }
-
-  function obtenerToken() {
-    return (els.apiToken.value || "").trim();
-  }
-
-  function actualizarEstadoConexion(texto, clase) {
-    els.estadoConexion.textContent = texto;
-    els.estadoConexion.className = `estado-pill ${clase}`;
-    els.authResumen.textContent = texto;
-  }
-
-  function extraerMensajeError(cuerpo, status) {
-    if (cuerpo && typeof cuerpo === "object") {
-      if (typeof cuerpo.detail === "string") return `Error ${status}: ${cuerpo.detail}`;
-      if (Array.isArray(cuerpo.detail)) {
-        const mensajes = cuerpo.detail
-          .map((d) => {
-            const loc = Array.isArray(d.loc) ? d.loc.slice(1).join(".") : "";
-            return loc ? `${loc}: ${d.msg}` : d.msg;
-          })
-          .filter(Boolean);
-        if (mensajes.length) return `Error ${status}: ${mensajes.join(" | ")}`;
-      }
-    }
-    return `Error HTTP ${status}`;
-  }
-
-  async function apiFetch(ruta, opciones = {}) {
-    const token = obtenerToken();
-    if (!token) {
-      actualizarEstadoConexion("Falta token", "estado-error");
-      els.conexionBox.open = true;
-      throw new Error("Ingresa el Bearer Token en 'Conexión API' antes de consultar.");
+  /* --- NAVEGACIÓN ENTRE EXPLORADOR Y ESTUDIO --- */
+  async function mostrarVista(vista, forzar = false) {
+    if (vista === "explorador" && estado.vistaActiva === "estudio" && estado.cambiosSinGuardar && !forzar) {
+      const salir = await pedirConfirmacion(
+        "Salir sin guardar en el servidor",
+        "Tienes cambios pendientes en el editor (respaldados localmente). ¿Deseas volver al listado?",
+        "Volver al listado"
+      );
+      if (!salir) return false;
     }
 
-    localStorage.setItem(STORAGE_URL, obtenerBaseUrl());
-    localStorage.setItem(STORAGE_TOKEN, token);
-
-    const headers = { Authorization: `Bearer ${token}`, ...(opciones.headers || {}) };
-    if (opciones.body !== undefined && !headers["Content-Type"]) {
-      headers["Content-Type"] = "application/json; charset=utf-8";
-    }
-
-    let respuesta;
-    try {
-      respuesta = await fetch(`${obtenerBaseUrl()}${ruta}`, { ...opciones, headers });
-    } catch {
-      actualizarEstadoConexion("API sin conexión", "estado-error");
-      throw new Error("No se pudo conectar con FastAPI. Verifica que Uvicorn esté activo.");
-    }
-
-    if (respuesta.status === 401) actualizarEstadoConexion("401 No autorizado", "estado-error");
-    else if (respuesta.ok) actualizarEstadoConexion("Conectado", "estado-ok");
-
-    if (respuesta.status === 204) return null;
-
-    let datos = null;
-    const texto = await respuesta.text();
-    if (texto) {
-      try {
-        datos = JSON.parse(texto);
-      } catch {
-        datos = { detail: texto };
-      }
-    }
-    if (!respuesta.ok) throw new Error(extraerMensajeError(datos, respuesta.status));
-    return datos;
+    estado.vistaActiva = vista;
+    els.vistaExplorador.classList.toggle("oculto", vista !== "explorador");
+    els.vistaEstudio.classList.toggle("oculto", vista !== "estudio");
+    if (vista === "explorador") estado.cambiosSinGuardar = false;
+    return true;
   }
 
-  async function cargarContadores() {
+  function parametrosDesdeNav(clave) {
+    if (clave === "resumen") return { destino: "", seccion: "", status: "" };
+    if (clave.startsWith("STATUS:")) return { destino: "", seccion: "", status: clave.split(":")[1] };
+    if (clave.includes(":")) {
+      const [destino, seccion] = clave.split(":");
+      return { destino, seccion, status: "" };
+    }
+    return { destino: clave, seccion: "", status: "" };
+  }
+
+  async function seleccionarNavegacion(clave) {
+    const ok = await mostrarVista("explorador");
+    if (!ok) return;
+
+    estado.navClave = clave;
+    estado.offset = 0;
+    const { status } = parametrosDesdeNav(clave);
+    els.filtroStatus.value = status;
+
+    const [eyebrow, titulo] = TITULOS_NAV[clave] || ["Inventario", "Contenidos"];
+    els.exploradorEyebrow.textContent = eyebrow;
+    els.exploradorTitulo.textContent = titulo;
+
+    const esResumen = clave === "resumen";
+    els.bloqueResumenKpis.classList.toggle("oculto", !esResumen);
+    els.bloqueAtajos.classList.toggle("oculto", !esResumen);
+
+    els.navSidebar.querySelectorAll("[data-nav]").forEach((b) => b.classList.toggle("activo", b.dataset.nav === clave));
+    await cargarItems();
+  }
+
+  /* --- CARGA DE INVENTARIO Y CONTADORES --- */
+  async function cargarCatalogoYContadores() {
     try {
       const datos = await apiFetch("/api/v1/items?limit=100&offset=0");
-      const conteo = { all: Number(datos.total || 0), "st:ALL": Number(datos.total || 0) };
-      for (const item of datos.items || []) {
-        const claves = [
-          item.destino,
-          `${item.destino}:${item.seccion}`,
-          `st:${item.status}`,
-        ];
-        for (const k of claves) conteo[k] = (conteo[k] || 0) + 1;
+      estado.catalogo = Array.isArray(datos.items) ? datos.items : [];
+      const total = Number(datos.total || 0);
+      const conteo = { all: total };
+
+      for (const item of estado.catalogo) {
+        for (const k of [item.destino, `${item.destino}:${item.seccion}`, `st:${item.status}`]) {
+          conteo[k] = (conteo[k] || 0) + 1;
+        }
       }
+
       document.querySelectorAll("[data-count]").forEach((span) => {
         span.textContent = String(conteo[span.dataset.count] || 0);
       });
+
+      els.kpiTotal.textContent = String(total);
+      els.kpiPublicados.textContent = String(conteo["st:PUBLICADO"] || 0);
+      els.kpiBorradores.textContent = String(conteo["st:BORRADOR"] || 0);
+      els.kpiArchivados.textContent = String(conteo["st:ARCHIVADO"] || 0);
     } catch {
-      // El error visible lo reporta cargarItems().
+      // El error visible lo muestra cargarItems().
     }
   }
 
-  /* --- NAVEGACIÓN Y LISTADO --- */
-  function claveNavActual() {
-    if (estado.nav.seccion) return `${estado.nav.destino}:${estado.nav.seccion}`;
-    return estado.nav.destino || "all";
-  }
-
-  function marcarNavegacion() {
-    const clave = claveNavActual();
-    els.navContenidos.querySelectorAll("[data-nav]").forEach((b) => b.classList.toggle("activo", b.dataset.nav === clave));
-    els.chipsEstado.querySelectorAll("[data-status]").forEach((b) => b.classList.toggle("activo", b.dataset.status === estado.statusFiltro));
-  }
-
-  function itemsVisibles() {
+  function filtrarYOrdenarItems() {
+    const { seccion } = parametrosDesdeNav(estado.navClave);
     const termino = (els.filtroBuscar.value || "").trim().toLowerCase();
-    return estado.items.filter((item) => {
-      if (estado.nav.seccion && item.seccion !== estado.nav.seccion) return false;
+    const orden = els.filtroOrden.value;
+
+    const filtrados = estado.items.filter((item) => {
+      if (seccion && item.seccion !== seccion) return false;
       if (!termino) return true;
       return [item.title, item.slug, item.content, (item.tags || []).join(" ")].join(" ").toLowerCase().includes(termino);
     });
+
+    if (orden === "antiguos") {
+      filtrados.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+    } else if (orden === "titulo") {
+      filtrados.sort((a, b) => a.title.localeCompare(b.title, "es"));
+    } else {
+      filtrados.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    }
+
+    return filtrados;
   }
 
-  function renderizarItems() {
-    marcarNavegacion();
+  function renderizarTabla() {
     const total = estado.total;
     const inicio = total === 0 ? 0 : estado.offset + 1;
     const fin = Math.min(total, estado.offset + estado.items.length);
@@ -701,84 +899,125 @@
     els.btnPrev.disabled = estado.offset <= 0;
     els.btnNext.disabled = estado.offset + estado.limit >= total;
 
-    const visibles = itemsVisibles();
+    const visibles = filtrarYOrdenarItems();
     if (!visibles.length) {
-      els.listaItems.innerHTML = `<div class="estado-vacio">${
-        estado.items.length ? "Ningún registro coincide con la búsqueda o sección." : "No hay contenido en esta vista. Usa «+ Nuevo contenido»."
-      }</div>`;
+      els.tablaItems.innerHTML = `<tr><td colspan="5" class="estado-vacio">${
+        estado.items.length ? "Ningún registro coincide con los filtros actuales." : "No hay registros en esta sección."
+      }</td></tr>`;
       return;
     }
 
-    els.listaItems.innerHTML = visibles
+    els.tablaItems.innerHTML = visibles
       .map((item) => {
         const borrador = item.status === "BORRADOR";
         const publicado = item.status === "PUBLICADO";
         const archivado = item.status === "ARCHIVADO";
-        const enEdicion = estado.editando && estado.editando.item_id === item.item_id;
         const meta = leerMetadataItem(item.item_id);
-        const lugar = item.destino === "BLOG" ? "Blog" : `Landing · ${item.seccion}`;
+        const ubicacion = item.destino === "BLOG" ? "Blog" : `Landing / ${item.seccion}`;
+        const tagsHtml = (item.tags || [])
+          .slice(0, 4)
+          .map((t) => `<span class="tag-chip">${escaparHtml(t)}</span>`)
+          .join("");
+
         return `
-          <article class="item-card${enEdicion ? " en-edicion" : ""}" data-id="${escaparHtml(item.item_id)}" data-accion="editar">
-            <div class="item-top">
-              <div>
-                <h3 class="item-titulo">${escaparHtml(item.title)} ${meta.featured ? '<span class="badge-destacado">★</span>' : ""}</h3>
-                <div class="item-slug">/${escaparHtml(item.slug)}</div>
+          <tr data-id="${escaparHtml(item.item_id)}">
+            <td>
+              <div class="celda-titulo">
+                <span>${escaparHtml(item.title)}</span>
+                ${meta.featured ? '<span class="badge-destacado">Destacado</span>' : ""}
               </div>
-              <span class="status-badge status-${escaparHtml(item.status)}">${escaparHtml(item.status)}</span>
-            </div>
-            <div class="item-meta">
-              <span>${escaparHtml(lugar)}</span>
-              <span>${escaparHtml(formatearFecha(item.published_at || item.created_at, false))}</span>
-            </div>
-            <div class="item-acciones">
-              <button type="button" class="btn-accion" data-accion="editar">${archivado ? "Ver" : "Editar"}</button>
-              <button type="button" class="btn-accion" data-accion="duplicar">Duplicar</button>
-              ${borrador ? '<button type="button" class="btn-accion btn-publicar" data-accion="publicar">Publicar</button>' : ""}
-              ${!archivado ? '<button type="button" class="btn-accion btn-archivar" data-accion="archivar">Archivar</button>' : ""}
-              <button type="button" class="btn-accion btn-eliminar" data-accion="eliminar" ${
-                borrador ? "" : 'disabled title="La API solo elimina borradores. Usa Archivar para retirar contenido publicado."'
-              }>Eliminar</button>
-              ${
-                publicado && item.destino === "BLOG"
-                  ? `<a class="btn-accion" href="../sitio-publico/post.html?slug=${encodeURIComponent(item.slug)}" target="_blank" rel="noopener noreferrer">Ver ↗</a>`
-                  : ""
-              }
-            </div>
-          </article>`;
+              <div class="celda-slug">/${escaparHtml(item.slug)}</div>
+              ${tagsHtml ? `<div class="celda-tags">${tagsHtml}</div>` : ""}
+            </td>
+            <td class="mono-muted">${escaparHtml(ubicacion)}</td>
+            <td><span class="status-badge status-${escaparHtml(item.status)}">${escaparHtml(item.status)}</span></td>
+            <td class="mono-muted">${escaparHtml(formatearFecha(item.published_at || item.created_at, false))}</td>
+            <td>
+              <div class="celda-acciones">
+                <button type="button" class="btn-accion" data-accion="editar">${archivado ? "Inspeccionar" : "Editar"}</button>
+                ${borrador ? '<button type="button" class="btn-accion btn-publicar" data-accion="publicar">Publicar</button>' : ""}
+                ${!archivado ? '<button type="button" class="btn-accion btn-archivar" data-accion="archivar">Archivar</button>' : ""}
+                <button type="button" class="btn-accion" data-accion="duplicar">Duplicar</button>
+                <button type="button" class="btn-accion btn-eliminar" data-accion="eliminar" ${
+                  borrador ? "" : 'disabled title="Solo se pueden eliminar registros en estado BORRADOR"'
+                }>Eliminar</button>
+                ${
+                  publicado && item.destino === "BLOG"
+                    ? `<a class="btn-accion" href="../sitio-publico/post.html?slug=${encodeURIComponent(item.slug)}" target="_blank" rel="noopener noreferrer">Abrir</a>`
+                    : ""
+                }
+              </div>
+            </td>
+          </tr>`;
       })
       .join("");
   }
 
   async function cargarItems() {
+    const { destino } = parametrosDesdeNav(estado.navClave);
     const params = new URLSearchParams({ limit: String(estado.limit), offset: String(estado.offset) });
-    if (estado.nav.destino) params.set("destino", estado.nav.destino);
-    if (estado.statusFiltro) params.set("status", estado.statusFiltro);
-    marcarNavegacion();
+    if (destino) params.set("destino", destino);
+    if (els.filtroStatus.value) params.set("status", els.filtroStatus.value);
 
     try {
       const datos = await apiFetch(`/api/v1/items?${params.toString()}`);
       estado.items = Array.isArray(datos.items) ? datos.items : [];
       estado.total = Number(datos.total || 0);
-      renderizarItems();
+      renderizarTabla();
       renderizarTagsSugeridas();
-    } catch (error) {
-      els.listaItems.innerHTML = `<div class="estado-vacio">${escaparHtml(error.message)}</div>`;
-      mostrarToast(error.message, "error");
+    } catch (e) {
+      els.tablaItems.innerHTML = `<tr><td colspan="5" class="estado-vacio">${escaparHtml(e.message)}</td></tr>`;
+      mostrarToast(e.message, "error");
     }
   }
 
   async function refrescarTodo() {
-    await Promise.all([cargarItems(), cargarContadores()]);
+    await Promise.all([cargarItems(), cargarCatalogoYContadores()]);
   }
 
-  /* --- CAMPOS DEL EDITOR --- */
+  async function sincronizarSitioManual() {
+    els.btnSincronizar.disabled = true;
+    try {
+      const res = await apiFetch("/api/v1/sync", { method: "POST" });
+      await refrescarTodo();
+      mostrarToast(`Sitio sincronizado: ${res.exported_published} publicados en contenido.json.`, "ok");
+    } catch (e) {
+      mostrarToast(e.message, "error");
+    } finally {
+      els.btnSincronizar.disabled = false;
+    }
+  }
+
+  /* --- ESTUDIO DE EDICIÓN --- */
   function sincronizarSeccionPorDestino() {
     const esBlog = els.destino.value === "BLOG";
-    for (const opcion of els.seccion.options) {
-      opcion.disabled = esBlog ? opcion.value !== "NINGUNA" : opcion.value === "NINGUNA";
+    for (const op of els.seccion.options) {
+      op.disabled = esBlog ? op.value !== "NINGUNA" : op.value === "NINGUNA";
     }
     if (esBlog) els.seccion.value = "NINGUNA";
     else if (els.seccion.value === "NINGUNA") els.seccion.value = "PROYECTO";
+
+    els.grupoModoPreviewBlog.classList.toggle("oculto", !esBlog);
+  }
+
+  function validarDisponibilidadSlug() {
+    if (els.slug.disabled) return;
+    const valor = els.slug.value.trim();
+    if (!valor) {
+      els.notaSlug.textContent = "Automático desde el título";
+      els.notaSlug.className = "mono-muted";
+      return;
+    }
+    if (!/^[a-z0-9-]+$/.test(valor)) {
+      els.notaSlug.textContent = "Solo minúsculas, números y guiones";
+      els.notaSlug.className = "mono-muted slug-conflicto";
+      return;
+    }
+    const ocupado = estado.catalogo.some(
+      (it) => it.slug === valor && (!estado.editando || it.item_id !== estado.editando.item_id)
+    );
+    els.notaSlug.textContent = ocupado ? "Slug ocupado por otro contenido" : "Slug disponible";
+    els.notaSlug.className = `mono-muted ${ocupado ? "slug-conflicto" : "slug-ok"}`;
   }
 
   function renderizarPreviewTags() {
@@ -790,28 +1029,34 @@
   }
 
   function renderizarTagsSugeridas() {
+    const fuente = estado.catalogo.length ? estado.catalogo : estado.items;
     const existentes = new Map();
-    for (const item of estado.items) {
+    for (const item of fuente) {
       for (const tag of item.tags || []) {
         if (!existentes.has(tag.toLowerCase())) existentes.set(tag.toLowerCase(), tag);
       }
     }
     const actuales = new Set(parsearTags(els.tags.value).map((t) => t.toLowerCase()));
-    const disponibles = Array.from(existentes.values()).filter((t) => !actuales.has(t.toLowerCase())).slice(0, 12);
+    const disponibles = Array.from(existentes.values()).filter((t) => !actuales.has(t.toLowerCase())).slice(0, 10);
     els.tagsSugeridas.innerHTML = disponibles.length
-      ? '<span class="mono-muted">Sugeridas:</span>' +
-        disponibles.map((t) => `<button type="button" class="tag-sugerida-btn" data-agregar-tag="${escaparHtml(t)}">+ ${escaparHtml(t)}</button>`).join("")
+      ? disponibles.map((t) => `<button type="button" class="tag-sugerida-btn" data-agregar-tag="${escaparHtml(t)}">+ ${escaparHtml(t)}</button>`).join("")
       : "";
   }
 
   function actualizarMetricas() {
     const texto = els.content.value || "";
     const { palabras, minutos } = calcularLectura(texto);
-    els.metricasTexto.textContent = `${palabras} palabras · ${texto.length.toLocaleString("es-MX")} caracteres · ~${minutos} min de lectura`;
+    els.metricasTexto.textContent = `${palabras} palabras · ${texto.length.toLocaleString("es-MX")} caracteres · ${minutos} min de lectura`;
+    if (!estado.soloLectura) {
+      els.notaContent.textContent = texto.trim()
+        ? "Listo para guardar o publicar."
+        : "Vacío: puedes guardar borrador, pero no publicar.";
+    }
   }
 
   function refrescarCamposDerivados() {
     els.contadorTitulo.textContent = `${els.title.value.length} / 120`;
+    validarDisponibilidadSlug();
     renderizarPreviewTags();
     renderizarTagsSugeridas();
     actualizarMetricas();
@@ -849,22 +1094,31 @@
       content: els.content.value,
       fecha: meta.scheduledAt || (estado.editando && (estado.editando.published_at || estado.editando.created_at)) || new Date().toISOString(),
     };
-    const { minutos } = calcularLectura(doc.content);
+    const { palabras, minutos } = calcularLectura(doc.content);
     const titulo = doc.title || "Sin título";
     const tituloHtml = escaparHtml(titulo);
     const tagsHtml = doc.tags.map((t) => `<span class="sim-tag">${escaparHtml(t)}</span>`).join("");
     let html = "";
 
-    els.previewEtiqueta.textContent = ETIQUETAS_SECCION[doc.seccion] || "Vista previa";
+    els.previewEtiqueta.textContent = ETIQUETAS_PREVIEW[doc.seccion] || "Vista previa";
 
-    if (doc.destino === "BLOG") {
+    if (doc.destino === "BLOG" && estado.prefs.previewMode === "tarjeta") {
+      const resumen = meta.excerpt || extraerResumenPlano(doc.content, 165);
+      html = `
+        <div class="sim-card"><div class="sim-card-info">
+          <div class="sim-meta">${escaparHtml(formatearFecha(doc.fecha, false))} · ${minutos} min · ${palabras} palabras</div>
+          <h3>${tituloHtml}</h3>
+          <p>${escaparHtml(resumen) || '<span class="sim-vacio">Extracto automático del artículo...</span>'}</p>
+          <ul class="sim-tech">${doc.tags.map((t) => `<li>${escaparHtml(t)}</li>`).join("")}</ul>
+        </div></div>`;
+    } else if (doc.destino === "BLOG") {
       const portada = meta.coverUrl && esUrlSegura(meta.coverUrl)
         ? `<img class="sim-cover" src="${escaparHtml(meta.coverUrl)}" alt="${tituloHtml}">`
         : "";
       html = `
         <article>
           ${portada}
-          <div class="sim-meta">${escaparHtml(formatearFecha(doc.fecha, false))} · ${minutos} min de lectura</div>
+          <div class="sim-meta">${escaparHtml(formatearFecha(doc.fecha, false))} · ${minutos} min de lectura · ${palabras} palabras</div>
           <h2 class="sim-titulo">${tituloHtml}</h2>
           ${meta.excerpt ? `<p class="sim-extracto">${escaparHtml(meta.excerpt)}</p>` : ""}
           ${tagsHtml ? `<div class="sim-tags">${tagsHtml}</div>` : ""}
@@ -911,7 +1165,7 @@
     els.previewSitio.innerHTML = html;
   }
 
-  /* --- HERRAMIENTAS MARKDOWN --- */
+  /* --- HERRAMIENTAS DE REDACCIÓN --- */
   function insertarEnTextarea(reemplazo, offsetInicio = 0, offsetFin = reemplazo.length) {
     const ta = els.content;
     if (ta.disabled) return;
@@ -944,7 +1198,7 @@
       }
       case "ul": insertarEnTextarea((sel || "Elemento 1\nElemento 2").split("\n").map((l) => `- ${l.replace(/^- /, "")}`).join("\n")); break;
       case "ol": insertarEnTextarea((sel || "Primer paso\nSegundo paso").split("\n").map((l, i) => `${i + 1}. ${l.replace(/^\d+\.\s*/, "")}`).join("\n")); break;
-      case "quote": { const r = `> ${sel || "Cita o nota destacada"}`; insertarEnTextarea(r, 2, r.length); break; }
+      case "quote": { const r = `> ${sel || "Cita destacada"}`; insertarEnTextarea(r, 2, r.length); break; }
       case "link": { const e = sel || "Texto del enlace"; insertarEnTextarea(`[${e}](https://ejemplo.com)`, 1, e.length + 1); break; }
       case "table":
         insertarEnTextarea(["", "| Columna 1 | Columna 2 | Columna 3 |", "| --- | --- | --- |", "| Dato A | Dato B | Dato C |", "| Dato D | Dato E | Dato F |", ""].join("\n"));
@@ -957,7 +1211,7 @@
   async function aplicarPlantilla(clave) {
     if (!clave || !PLANTILLAS[clave]) return;
     if (els.content.value.trim()) {
-      const ok = await pedirConfirmacion("Reemplazar contenido", "El editor ya tiene texto. ¿Reemplazarlo con la plantilla seleccionada?", "Reemplazar");
+      const ok = await pedirConfirmacion("Reemplazar contenido", "El editor ya contiene texto. ¿Reemplazarlo con la plantilla seleccionada?", "Reemplazar");
       if (!ok) {
         els.selectPlantilla.value = "";
         return;
@@ -970,66 +1224,81 @@
     els.selectPlantilla.value = "";
     refrescarCamposDerivados();
     programarAutosave();
-    mostrarToast(`Plantilla de ${clave} aplicada.`, "ok");
+    mostrarToast(`Plantilla de ${clave} insertada.`, "ok");
   }
 
-  /* --- ESTADO DEL EDITOR --- */
+  /* --- FLUJO DE CREACIÓN, EDICIÓN Y PUBLICACIÓN --- */
   function establecerSoloLectura(valor) {
     estado.soloLectura = valor;
-    const bloqueables = [els.title, els.slug, els.destino, els.seccion, els.tags, els.content, els.excerpt, els.coverUrl, els.featured, els.priority, els.scheduledAt, els.selectPlantilla, els.btnRegenerarSlug];
-    bloqueables.forEach((el) => { el.disabled = valor; });
+    const controles = [els.title, els.slug, els.destino, els.seccion, els.tags, els.content, els.excerpt, els.coverUrl, els.featured, els.priority, els.scheduledAt, els.selectPlantilla, els.btnRegenerarSlug];
+    controles.forEach((el) => { el.disabled = valor; });
     els.editorToolbar.querySelectorAll("button, select").forEach((el) => { el.disabled = valor; });
     els.bannerSoloLectura.classList.toggle("oculto", !valor);
     els.btnGuardar.classList.toggle("oculto", valor);
     els.btnGuardarPublicar.classList.toggle("oculto", valor);
   }
 
-  function resetearCampos() {
+  function prepararFormularioVacio(destinoInicial = "BLOG", seccionInicial = "NINGUNA") {
+    estado.editando = null;
+    estado.cambiosSinGuardar = false;
+    estado.slugEditadoManualmente = false;
+    estado.idempotencyActual = null;
+    estado.ultimaHuellaPost = null;
+    establecerSoloLectura(false);
+
     els.editItemId.value = "";
     els.title.value = "";
     els.slug.value = "";
     els.tags.value = "";
     els.content.value = "";
-    els.destino.value = "BLOG";
+    els.destino.value = destinoInicial;
     sincronizarSeccionPorDestino();
+    if (destinoInicial === "LANDING" && seccionInicial !== "NINGUNA") {
+      els.seccion.value = seccionInicial;
+    }
     aplicarMetadata(null);
     els.panelImagen.classList.add("oculto");
-  }
 
-  function configurarBotonesParaNuevo() {
     els.tituloFormulario.textContent = "Nuevo borrador";
     els.badgeModo.textContent = "BORRADOR";
     els.badgeModo.className = "status-badge status-BORRADOR";
-    els.btnGuardar.textContent = "Guardar Borrador";
+    els.btnGuardar.textContent = "Guardar borrador";
     els.btnGuardarPublicar.classList.remove("oculto");
-    els.btnArchivarEditor.classList.add("oculto");
     els.btnDuplicarEditor.classList.add("oculto");
+    els.btnArchivarEditor.classList.add("oculto");
     els.btnEliminarEditor.classList.add("oculto");
-    els.notaSlug.textContent = "Se genera del título";
-    els.notaContent.textContent = "Opcional en borrador; obligatorio al publicar.";
     els.btnRegenerarSlug.disabled = false;
-  }
 
-  function limpiarFormulario(limpiarRespaldo = false) {
-    const clavePrevia = claveAutosave();
-    estado.editando = null;
-    estado.slugEditadoManualmente = false;
-    estado.idempotencyActual = null;
-    estado.ultimaHuellaPost = null;
-    establecerSoloLectura(false);
-    resetearCampos();
-    configurarBotonesParaNuevo();
-
-    if (limpiarRespaldo) limpiarAutosave(clavePrevia);
-    else verificarBotonRestaurar();
-
+    verificarBotonRestaurar();
     refrescarCamposDerivados();
-    renderizarItems();
   }
 
-  function cargarItemEnFormulario(item) {
+  async function iniciarNuevoContenido(destinoForzado = "", seccionForzada = "") {
+    if (destinoForzado === "LANDING" && seccionForzada === "PERFIL") {
+      const perfilExistente = estado.catalogo.find((it) => it.destino === "LANDING" && it.seccion === "PERFIL" && it.status !== "ARCHIVADO");
+      if (perfilExistente) {
+        await abrirItemEnEstudio(perfilExistente);
+        return;
+      }
+    }
+
+    const nav = parametrosDesdeNav(estado.navClave);
+    const dst = destinoForzado || nav.destino || "BLOG";
+    const sec = seccionForzada || nav.seccion || (dst === "BLOG" ? "NINGUNA" : "PROYECTO");
+
+    const ok = await mostrarVista("estudio");
+    if (!ok) return;
+    prepararFormularioVacio(dst, sec);
+    els.title.focus();
+  }
+
+  async function abrirItemEnEstudio(item) {
+    const ok = await mostrarVista("estudio");
+    if (!ok) return;
+
     const archivado = item.status === "ARCHIVADO";
     estado.editando = item;
+    estado.cambiosSinGuardar = false;
     estado.slugEditadoManualmente = true;
     estado.idempotencyActual = null;
     estado.ultimaHuellaPost = null;
@@ -1048,55 +1317,41 @@
     const slugBloqueado = item.status === "PUBLICADO" && item.destino === "BLOG";
     els.slug.disabled = slugBloqueado;
     els.btnRegenerarSlug.disabled = slugBloqueado;
-    els.notaSlug.textContent = slugBloqueado ? "Bloqueado: slug SEO inmutable" : "Solo minúsculas, números y guiones";
+    if (slugBloqueado) {
+      els.notaSlug.textContent = "Slug fijo en artículo publicado";
+      els.notaSlug.className = "mono-muted";
+    }
 
-    els.tituloFormulario.textContent = archivado ? "Contenido archivado" : "Editar contenido";
+    els.tituloFormulario.textContent = archivado ? "Inspección de archivado" : "Editar contenido";
     els.badgeModo.textContent = item.status;
     els.badgeModo.className = `status-badge status-${item.status}`;
-    els.btnGuardar.textContent = item.status === "PUBLICADO" ? "Guardar Cambios" : "Guardar Borrador";
+    els.btnGuardar.textContent = item.status === "PUBLICADO" ? "Guardar cambios" : "Guardar borrador";
     els.btnGuardarPublicar.classList.toggle("oculto", item.status !== "BORRADOR");
-    els.btnArchivarEditor.classList.toggle("oculto", archivado);
     els.btnDuplicarEditor.classList.remove("oculto");
+    els.btnArchivarEditor.classList.toggle("oculto", archivado);
     els.btnEliminarEditor.classList.toggle("oculto", item.status !== "BORRADOR");
-    els.notaContent.textContent = item.status === "PUBLICADO" ? "Al guardar se regenera contenido.json." : "Opcional en borrador; obligatorio al publicar.";
     els.btnRestaurarAutosave.classList.add("oculto");
 
     if (archivado) establecerSoloLectura(true);
-
     refrescarCamposDerivados();
-    renderizarItems();
-    cambiarVistaMovil("editor");
     els.title.focus();
   }
 
-  function nuevoContenido() {
-    limpiarFormulario(false);
-    if (estado.nav.destino === "LANDING") {
-      els.destino.value = "LANDING";
-      sincronizarSeccionPorDestino();
-      if (estado.nav.seccion) els.seccion.value = estado.nav.seccion;
-    }
-    refrescarCamposDerivados();
-    cambiarVistaMovil("editor");
-    els.title.focus();
-  }
+  async function duplicarComoBorrador(item) {
+    const ok = await mostrarVista("estudio", true);
+    if (!ok) return;
 
-  function duplicarComoBorrador(item) {
-    limpiarFormulario(false);
+    prepararFormularioVacio(item.destino, item.seccion);
     const sufijo = "-copia";
     els.title.value = `${item.title} (copia)`.slice(0, 120);
     els.slug.value = `${item.slug}`.slice(0, 160 - sufijo.length) + sufijo;
     estado.slugEditadoManualmente = true;
-    els.destino.value = item.destino;
-    sincronizarSeccionPorDestino();
-    els.seccion.value = item.seccion;
     els.tags.value = (item.tags || []).join(", ");
     els.content.value = item.content || "";
     aplicarMetadata(leerMetadataItem(item.item_id));
     refrescarCamposDerivados();
     programarAutosave();
-    mostrarToast("Copia cargada como nuevo borrador.", "ok");
-    cambiarVistaMovil("editor");
+    mostrarToast("Copia lista como nuevo borrador.", "ok");
     els.title.focus();
   }
 
@@ -1109,20 +1364,25 @@
     const tags = parsearTags(els.tags.value);
 
     if (!title) throw new Error("El título es obligatorio.");
-    if (!slug || !/^[a-z0-9-]+$/.test(slug)) throw new Error("El slug solo admite minúsculas, números y guiones (^[a-z0-9-]+$).");
+    if (!slug || !/^[a-z0-9-]+$/.test(slug)) {
+      throw new Error("El slug solo admite letras minúsculas, números y guiones.");
+    }
     if (tags.length > 20) throw new Error("Se admiten como máximo 20 etiquetas.");
     for (const tag of tags) {
       if (tag.length > 40) throw new Error(`La etiqueta "${tag}" supera los 40 caracteres.`);
     }
     if ((exigirContenido || (estado.editando && estado.editando.status === "PUBLICADO")) && !content.trim()) {
-      throw new Error("El contenido no puede estar vacío para publicar o actualizar un ítem publicado (422).");
+      throw new Error("El contenido no puede estar vacío para publicar o actualizar un registro publicado.");
     }
     return { title, slug, destino, seccion, content, tags };
   }
 
-  async function guardarItemActual(payload) {
+  async function enviarGuardado(payload) {
     if (estado.editando) {
-      return apiFetch(`/api/v1/items/${estado.editando.item_id}`, { method: "PUT", body: JSON.stringify(payload) });
+      return apiFetch(`/api/v1/items/${estado.editando.item_id}`, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
     }
     const huella = JSON.stringify(payload);
     if (!estado.idempotencyActual || estado.ultimaHuellaPost !== huella) {
@@ -1136,7 +1396,7 @@
     });
   }
 
-  async function guardar(publicarAlTerminar) {
+  async function guardarDesdeEstudio(publicarAlTerminar) {
     if (estado.soloLectura) return;
     let payload;
     try {
@@ -1153,22 +1413,22 @@
 
     try {
       const eraEdicion = Boolean(estado.editando);
-      const guardado = await guardarItemActual(payload);
-      guardarMetadataItem(guardado.item_id, meta);
+      let resultante = await enviarGuardado(payload);
+      guardarMetadataItem(resultante.item_id, meta);
 
-      if (publicarAlTerminar && guardado.status === "BORRADOR") {
-        estado.editando = guardado;
-        await apiFetch(`/api/v1/items/${guardado.item_id}/publish`, { method: "PATCH" });
-        mostrarToast(`"${guardado.title}" publicado y exportado a contenido.json.`, "ok");
+      if (publicarAlTerminar && resultante.status === "BORRADOR") {
+        estado.editando = resultante;
+        resultante = await apiFetch(`/api/v1/items/${resultante.item_id}/publish`, { method: "PATCH" });
+        mostrarToast(`"${resultante.title}" publicado y exportado al sitio.`, "ok");
       } else if (eraEdicion) {
-        mostrarToast(`Contenido actualizado${guardado.status === "PUBLICADO" ? " y contenido.json regenerado" : ""}.`, "ok");
+        mostrarToast(`Cambios guardados${resultante.status === "PUBLICADO" ? " y contenido.json actualizado" : ""}.`, "ok");
       } else {
-        mostrarToast(`Borrador "${guardado.title}" guardado.`, "ok");
+        mostrarToast(`Borrador "${resultante.title}" creado.`, "ok");
       }
 
       limpiarAutosave(clavePrevia);
-      limpiarFormulario(true);
       await refrescarTodo();
+      await abrirItemEnEstudio(resultante);
     } catch (e) {
       mostrarToast(e.message, "error");
     } finally {
@@ -1177,7 +1437,7 @@
     }
   }
 
-  /* --- CONFIRMACIONES --- */
+  /* --- CONFIRMACIONES Y TRANSICIONES DE ESTADO --- */
   function pedirConfirmacion(titulo, texto, textoBoton = "Confirmar", peligroso = false) {
     return new Promise((resolve) => {
       estado.resolverConfirmacion = resolve;
@@ -1192,23 +1452,24 @@
   function cerrarConfirmacion(aceptado) {
     els.modalConfirmar.classList.add("oculto");
     if (estado.resolverConfirmacion) {
-      const resolver = estado.resolverConfirmacion;
+      const fn = estado.resolverConfirmacion;
       estado.resolverConfirmacion = null;
-      resolver(Boolean(aceptado));
+      fn(Boolean(aceptado));
     }
   }
 
-  /* --- ACCIONES POR ESTADO --- */
   async function publicarItem(item) {
     if (!item.content || !item.content.trim()) {
-      mostrarToast("No se puede publicar con contenido vacío (422). Edítalo primero.", "error");
+      mostrarToast("No se puede publicar un borrador vacío. Ábrelo y redacta su contenido.", "error");
       return;
     }
     try {
-      await apiFetch(`/api/v1/items/${item.item_id}/publish`, { method: "PATCH" });
-      mostrarToast(`"${item.title}" publicado y contenido.json actualizado.`, "ok");
-      if (estado.editando && estado.editando.item_id === item.item_id) limpiarFormulario(true);
+      const actualizado = await apiFetch(`/api/v1/items/${item.item_id}/publish`, { method: "PATCH" });
+      mostrarToast(`"${item.title}" publicado en contenido.json.`, "ok");
       await refrescarTodo();
+      if (estado.vistaActiva === "estudio" && estado.editando && estado.editando.item_id === item.item_id) {
+        await abrirItemEnEstudio(actualizado);
+      }
     } catch (e) {
       mostrarToast(e.message, "error");
     }
@@ -1217,15 +1478,17 @@
   async function archivarItem(item) {
     const ok = await pedirConfirmacion(
       "Archivar contenido",
-      `¿Archivar "${item.title}"? Pasará a ARCHIVADO (terminal e inmutable) y desaparecerá del sitio público.`,
-      "Archivar definitivamente"
+      `¿Archivar "${item.title}"? Pasará a estado ARCHIVADO (inmutable) y dejará de aparecer en el sitio público.`,
+      "Archivar"
     );
     if (!ok) return;
     try {
       await apiFetch(`/api/v1/items/${item.item_id}/archive`, { method: "PATCH" });
-      mostrarToast(`"${item.title}" archivado y retirado del sitio público.`, "ok");
-      if (estado.editando && estado.editando.item_id === item.item_id) limpiarFormulario(true);
+      mostrarToast(`"${item.title}" archivado y retirado del sitio.`, "ok");
       await refrescarTodo();
+      if (estado.vistaActiva === "estudio" && estado.editando && estado.editando.item_id === item.item_id) {
+        await mostrarVista("explorador", true);
+      }
     } catch (e) {
       mostrarToast(e.message, "error");
     }
@@ -1233,54 +1496,61 @@
 
   async function eliminarItem(item) {
     if (item.status !== "BORRADOR") {
-      mostrarToast("La API solo elimina borradores (409). Usa Archivar para retirar contenido publicado.", "error");
+      mostrarToast("Solo se pueden eliminar borradores. Usa Archivar para retirar publicaciones.", "error");
       return;
     }
-    const ok = await pedirConfirmacion("Eliminar borrador", `¿Eliminar definitivamente el borrador "${item.title}"? No se puede deshacer.`, "Eliminar", true);
+    const ok = await pedirConfirmacion(
+      "Eliminar borrador",
+      `¿Eliminar permanentemente el borrador "${item.title}" de la base de datos?`,
+      "Eliminar",
+      true
+    );
     if (!ok) return;
     try {
       await apiFetch(`/api/v1/items/${item.item_id}`, { method: "DELETE" });
-      mostrarToast(`Borrador "${item.title}" eliminado.`, "ok");
       limpiarAutosave(item.item_id);
-      if (estado.editando && estado.editando.item_id === item.item_id) limpiarFormulario(true);
-      if (estado.items.length === 1 && estado.offset > 0) estado.offset = Math.max(0, estado.offset - estado.limit);
+      mostrarToast(`Borrador "${item.title}" eliminado.`, "ok");
+      if (estado.items.length === 1 && estado.offset > 0) {
+        estado.offset = Math.max(0, estado.offset - estado.limit);
+      }
       await refrescarTodo();
+      if (estado.vistaActiva === "estudio" && estado.editando && estado.editando.item_id === item.item_id) {
+        await mostrarVista("explorador", true);
+      }
     } catch (e) {
       mostrarToast(e.message, "error");
     }
   }
 
-  /* --- NAVEGACIÓN MÓVIL Y PANELES --- */
-  function cambiarVistaMovil(vista) {
-    els.app.setAttribute("data-vista", vista);
-    document.querySelectorAll(".vista-tabs [data-vista]").forEach((b) => b.classList.toggle("activo", b.dataset.vista === vista));
-  }
-
-  function cambiarPanelIzquierdo(panel) {
-    els.panelContenidos.classList.toggle("oculto", panel !== "contenidos");
-    els.panelAjustes.classList.toggle("oculto", panel !== "ajustes");
-    document.querySelectorAll("[data-izq]").forEach((b) => b.classList.toggle("activo", b.dataset.izq === panel));
-  }
-
   /* --- EVENTOS --- */
-  function entradaDocumento() {
+  function entradaFormulario() {
     refrescarCamposDerivados();
     programarAutosave();
   }
 
   function inicializarEventos() {
-    els.btnTema.addEventListener("click", () => {
+    /* Login */
+    els.formLogin.addEventListener("submit", iniciarSesionConCredenciales);
+    els.btnTogglePass.addEventListener("click", () => {
+      const oculto = els.loginPassword.type === "password";
+      els.loginPassword.type = oculto ? "text" : "password";
+      els.btnTogglePass.textContent = oculto ? "Ocultar" : "Mostrar";
+    });
+    els.btnUsarToken.addEventListener("click", autenticarConTokenDirecto);
+    els.btnTemaLogin.addEventListener("click", () => {
       estado.prefs.tema = estado.prefs.tema === "dark" ? "light" : "dark";
       aplicarPreferencias();
     });
 
+    /* Sidebar y Apariencia */
+    els.btnTema.addEventListener("click", () => {
+      estado.prefs.tema = estado.prefs.tema === "dark" ? "light" : "dark";
+      aplicarPreferencias();
+    });
     els.btnPersonalizar.addEventListener("click", () => abrirDrawer(els.drawer.classList.contains("oculto")));
     els.btnCerrarDrawer.addEventListener("click", () => abrirDrawer(false));
     els.btnListoDrawer.addEventListener("click", () => abrirDrawer(false));
-    els.btnModoEnfoque.addEventListener("click", () => {
-      estado.prefs.enfoque = !estado.prefs.enfoque;
-      aplicarPreferencias();
-    });
+    els.btnCerrarSesion.addEventListener("click", () => cerrarSesion());
 
     els.drawer.addEventListener("click", (e) => {
       if (e.target === els.drawer) return abrirDrawer(false);
@@ -1303,100 +1573,114 @@
     els.btnResetPrefs.addEventListener("click", () => {
       estado.prefs = { ...PREFS_DEFECTO };
       aplicarPreferencias();
-      mostrarToast("Preferencias visuales restauradas.", "ok");
+      mostrarToast("Apariencia restablecida.", "ok");
     });
 
+    els.navSidebar.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-nav]");
+      if (btn) seleccionarNavegacion(btn.dataset.nav);
+    });
+
+    els.btnNuevoSidebar.addEventListener("click", () => iniciarNuevoContenido());
+    els.btnNuevoHeader.addEventListener("click", () => iniciarNuevoContenido());
+
+    els.bloqueAtajos.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-crear-rapido]");
+      if (!btn) return;
+      const [dst, sec] = btn.dataset.crearRapido.split(":");
+      iniciarNuevoContenido(dst, sec);
+    });
+
+    /* Explorador */
+    els.btnSincronizar.addEventListener("click", sincronizarSitioManual);
+    els.btnRecargar.addEventListener("click", refrescarTodo);
+    els.filtroBuscar.addEventListener("input", renderizarTabla);
+    els.filtroOrden.addEventListener("change", renderizarTabla);
+    els.filtroStatus.addEventListener("change", () => { estado.offset = 0; cargarItems(); });
+    els.filtroLimit.addEventListener("change", () => {
+      estado.limit = Number(els.filtroLimit.value) || 50;
+      estado.offset = 0;
+      cargarItems();
+    });
+    els.btnLimpiarFiltros.addEventListener("click", () => {
+      els.filtroBuscar.value = "";
+      els.filtroStatus.value = "";
+      els.filtroOrden.value = "recientes";
+      estado.offset = 0;
+      cargarItems();
+    });
+
+    els.btnPrev.addEventListener("click", () => { estado.offset = Math.max(0, estado.offset - estado.limit); cargarItems(); });
+    els.btnNext.addEventListener("click", () => {
+      if (estado.offset + estado.limit < estado.total) { estado.offset += estado.limit; cargarItems(); }
+    });
+
+    els.tablaItems.addEventListener("click", (e) => {
+      const boton = e.target.closest("button[data-accion]");
+      if (!boton || boton.disabled) return;
+      const fila = boton.closest("tr[data-id]");
+      if (!fila) return;
+      const item = estado.items.find((it) => it.item_id === fila.dataset.id);
+      if (!item) return;
+
+      const accion = boton.dataset.accion;
+      if (accion === "editar") abrirItemEnEstudio(item);
+      else if (accion === "publicar") publicarItem(item);
+      else if (accion === "archivar") archivarItem(item);
+      else if (accion === "duplicar") duplicarComoBorrador(item);
+      else if (accion === "eliminar") eliminarItem(item);
+    });
+
+    /* Estudio */
+    els.btnVolverListado.addEventListener("click", () => mostrarVista("explorador"));
+    els.btnToggleAjustes.addEventListener("click", () => {
+      estado.prefs.mostrarAjustes = !estado.prefs.mostrarAjustes;
+      aplicarPreferencias();
+    });
+    els.btnTogglePreview.addEventListener("click", () => {
+      estado.prefs.mostrarPreview = !estado.prefs.mostrarPreview;
+      aplicarPreferencias();
+    });
+
+    document.querySelectorAll("[data-tab-estudio]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tabEstudio;
+        els.vistaEstudio.setAttribute("data-tab-movil", tab);
+        document.querySelectorAll("[data-tab-estudio]").forEach((b) => b.classList.toggle("activo", b.dataset.tabEstudio === tab));
+      })
+    );
+
+    document.querySelectorAll("[data-preview-mode]").forEach((b) =>
+      b.addEventListener("click", () => { estado.prefs.previewMode = b.dataset.previewMode; aplicarPreferencias(); })
+    );
     document.querySelectorAll("[data-preview-bg]").forEach((b) =>
       b.addEventListener("click", () => { estado.prefs.previewBg = b.dataset.previewBg; aplicarPreferencias(); })
     );
     document.querySelectorAll("[data-preview-device]").forEach((b) =>
       b.addEventListener("click", () => { estado.prefs.previewDevice = b.dataset.previewDevice; aplicarPreferencias(); })
     );
-    document.querySelectorAll(".vista-tabs [data-vista]").forEach((b) =>
-      b.addEventListener("click", () => cambiarVistaMovil(b.dataset.vista))
-    );
-    document.querySelectorAll("[data-izq]").forEach((b) =>
-      b.addEventListener("click", () => cambiarPanelIzquierdo(b.dataset.izq))
-    );
-
-    els.btnToggleToken.addEventListener("click", () => {
-      const oculto = els.apiToken.type === "password";
-      els.apiToken.type = oculto ? "text" : "password";
-      els.btnToggleToken.textContent = oculto ? "Ocultar" : "Ver";
-    });
-    els.btnConectar.addEventListener("click", () => { estado.offset = 0; refrescarTodo(); });
-    els.btnLimpiarToken.addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_TOKEN);
-      els.apiToken.value = "";
-      estado.items = [];
-      estado.total = 0;
-      actualizarEstadoConexion("Desconectado", "estado-pendiente");
-      document.querySelectorAll("[data-count]").forEach((s) => { s.textContent = "—"; });
-      els.resumenTotal.textContent = "0 registros";
-      els.listaItems.innerHTML = '<div class="estado-vacio">Sesión limpiada. Ingresa un Bearer Token para consultar la API.</div>';
-    });
-
-    els.btnNuevo.addEventListener("click", nuevoContenido);
-
-    els.navContenidos.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-nav]");
-      if (!btn) return;
-      const [destino, seccion] = btn.dataset.nav === "all" ? ["", ""] : btn.dataset.nav.split(":");
-      estado.nav = { destino: destino || "", seccion: seccion || "" };
-      estado.offset = 0;
-      cargarItems();
-    });
-
-    els.chipsEstado.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-status]");
-      if (!btn) return;
-      estado.statusFiltro = btn.dataset.status;
-      estado.offset = 0;
-      cargarItems();
-    });
-
-    els.filtroBuscar.addEventListener("input", renderizarItems);
-    els.filtroLimit.addEventListener("change", () => {
-      estado.limit = Number(els.filtroLimit.value) || 50;
-      estado.offset = 0;
-      cargarItems();
-    });
-    els.btnRecargar.addEventListener("click", refrescarTodo);
-    els.btnPrev.addEventListener("click", () => { estado.offset = Math.max(0, estado.offset - estado.limit); cargarItems(); });
-    els.btnNext.addEventListener("click", () => {
-      if (estado.offset + estado.limit < estado.total) { estado.offset += estado.limit; cargarItems(); }
-    });
-
-    els.listaItems.addEventListener("click", (e) => {
-      if (e.target.closest("a")) return;
-      const card = e.target.closest(".item-card[data-id]");
-      if (!card) return;
-      const item = estado.items.find((it) => it.item_id === card.dataset.id);
-      if (!item) return;
-      const boton = e.target.closest("button[data-accion]");
-      if (boton && boton.disabled) return;
-      const accion = boton ? boton.dataset.accion : "editar";
-      if (accion === "editar") cargarItemEnFormulario(item);
-      else if (accion === "duplicar") duplicarComoBorrador(item);
-      else if (accion === "publicar") publicarItem(item);
-      else if (accion === "archivar") archivarItem(item);
-      else if (accion === "eliminar") eliminarItem(item);
-    });
 
     els.title.addEventListener("input", () => {
-      if (!estado.editando && !estado.slugEditadoManualmente) els.slug.value = normalizarSlug(els.title.value);
-      entradaDocumento();
+      if (!estado.editando && !estado.slugEditadoManualmente) {
+        els.slug.value = normalizarSlug(els.title.value);
+      }
+      entradaFormulario();
     });
-    els.slug.addEventListener("input", () => { estado.slugEditadoManualmente = true; programarAutosave(); });
+    els.slug.addEventListener("input", () => {
+      estado.slugEditadoManualmente = true;
+      validarDisponibilidadSlug();
+      programarAutosave();
+    });
     els.btnRegenerarSlug.addEventListener("click", () => {
       if (els.slug.disabled) return;
       els.slug.value = normalizarSlug(els.title.value);
       estado.slugEditadoManualmente = false;
+      validarDisponibilidadSlug();
       programarAutosave();
     });
-    els.destino.addEventListener("change", () => { sincronizarSeccionPorDestino(); entradaDocumento(); });
-    els.seccion.addEventListener("change", entradaDocumento);
-    els.tags.addEventListener("input", entradaDocumento);
+    els.destino.addEventListener("change", () => { sincronizarSeccionPorDestino(); entradaFormulario(); });
+    els.seccion.addEventListener("change", entradaFormulario);
+    els.tags.addEventListener("input", entradaFormulario);
     els.tags.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); renderizarPreviewTags(); } });
 
     els.previewTags.addEventListener("click", (e) => {
@@ -1405,17 +1689,17 @@
       const actuales = parsearTags(els.tags.value);
       actuales.splice(Number(btn.dataset.quitarTag), 1);
       els.tags.value = actuales.join(", ");
-      entradaDocumento();
+      entradaFormulario();
     });
 
     els.tagsSugeridas.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-agregar-tag]");
       if (!btn || estado.soloLectura) return;
       const actuales = parsearTags(els.tags.value);
-      if (actuales.length >= 20) return mostrarToast("Se admiten como máximo 20 etiquetas.", "error");
+      if (actuales.length >= 20) return mostrarToast("Máximo 20 etiquetas permitidas.", "error");
       actuales.push(btn.dataset.agregarTag);
       els.tags.value = actuales.join(", ");
-      entradaDocumento();
+      entradaFormulario();
       return undefined;
     });
 
@@ -1423,6 +1707,7 @@
       const btn = e.target.closest("[data-md]");
       if (btn) insertarMarkdown(btn.dataset.md);
     });
+
     els.btnToggleImagen.addEventListener("click", () => {
       const oculto = els.panelImagen.classList.toggle("oculto");
       if (!oculto) els.imgUrl.focus();
@@ -1437,6 +1722,22 @@
       els.panelImagen.classList.add("oculto");
       return undefined;
     });
+
+    els.btnCopiarMd.addEventListener("click", async () => {
+      if (!navigator.clipboard) return;
+      await navigator.clipboard.writeText(els.content.value || "");
+      mostrarToast("Markdown copiado al portapapeles.", "ok");
+    });
+
+    els.btnResetForm.addEventListener("click", async () => {
+      if (estado.editando) {
+        const ok = await pedirConfirmacion("Descartar edición", "¿Limpiar el editor y comenzar un nuevo borrador vacío?", "Limpiar");
+        if (!ok) return;
+      }
+      limpiarAutosave(claveAutosave());
+      prepararFormularioVacio(els.destino.value, els.seccion.value);
+    });
+
     els.selectPlantilla.addEventListener("change", (e) => aplicarPlantilla(e.target.value));
 
     els.content.addEventListener("input", () => {
@@ -1444,31 +1745,35 @@
       programarPreview();
       programarAutosave();
     });
+
     els.content.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        insertarEnTextarea("  ", 2, 2);
+        return;
+      }
       if (!(e.ctrlKey || e.metaKey)) return;
       const k = e.key.toLowerCase();
       if (k === "b") { e.preventDefault(); insertarMarkdown("bold"); }
       else if (k === "i") { e.preventDefault(); insertarMarkdown("italic"); }
       else if (k === "k") { e.preventDefault(); insertarMarkdown("link"); }
-      else if (k === "s") { e.preventDefault(); guardar(false); }
+      else if (k === "s") { e.preventDefault(); guardarDesdeEstudio(false); }
     });
 
     els.excerpt.addEventListener("input", () => { actualizarUiSeo(); programarPreview(); programarAutosave(); });
     els.coverUrl.addEventListener("input", () => { actualizarUiSeo(); programarPreview(); programarAutosave(); });
-    els.coverPreviewImg.addEventListener("load", () => { els.coverPreviewEstado.textContent = "Imagen cargada correctamente"; });
-    els.coverPreviewImg.addEventListener("error", () => { els.coverPreviewEstado.textContent = "No se pudo cargar la imagen"; });
+    els.coverPreviewImg.addEventListener("load", () => { els.coverPreviewEstado.textContent = "Imagen válida"; });
+    els.coverPreviewImg.addEventListener("error", () => { els.coverPreviewEstado.textContent = "No se pudo cargar la URL"; });
     [els.featured, els.priority, els.scheduledAt].forEach((el) =>
       el.addEventListener("input", () => { programarPreview(); programarAutosave(); })
     );
 
     els.btnRestaurarAutosave.addEventListener("click", restaurarAutosave);
-
-    els.btnGuardar.addEventListener("click", () => guardar(false));
-    els.btnGuardarPublicar.addEventListener("click", () => guardar(true));
-    els.btnArchivarEditor.addEventListener("click", () => { if (estado.editando) archivarItem(estado.editando); });
+    els.btnGuardar.addEventListener("click", () => guardarDesdeEstudio(false));
+    els.btnGuardarPublicar.addEventListener("click", () => guardarDesdeEstudio(true));
     els.btnDuplicarEditor.addEventListener("click", () => { if (estado.editando) duplicarComoBorrador(estado.editando); });
+    els.btnArchivarEditor.addEventListener("click", () => { if (estado.editando) archivarItem(estado.editando); });
     els.btnEliminarEditor.addEventListener("click", () => { if (estado.editando) eliminarItem(estado.editando); });
-    els.btnResetForm.addEventListener("click", () => limpiarFormulario(true));
 
     els.btnCerrarConfirmar.addEventListener("click", () => cerrarConfirmacion(false));
     els.btnCancelarConfirmar.addEventListener("click", () => cerrarConfirmacion(false));
@@ -1482,24 +1787,58 @@
     });
   }
 
+  async function restaurarSesionInicial() {
+    const params = new URLSearchParams(window.location.search);
+    const apiParam = (params.get("api") || "").trim().replace(/\/+$/, "");
+    if (apiParam && /^https?:\/\//i.test(apiParam)) {
+      localStorage.setItem(STORAGE_URL, apiParam);
+    }
+
+    const urlConfig =
+      window.CMS_CONFIG && typeof window.CMS_CONFIG.apiBaseUrl === "string"
+        ? window.CMS_CONFIG.apiBaseUrl.trim().replace(/\/+$/, "")
+        : "";
+    const urlGuardada = localStorage.getItem(STORAGE_URL);
+    const tokenGuardado = localStorage.getItem(STORAGE_TOKEN);
+    const userGuardado = localStorage.getItem(STORAGE_USER);
+
+    if (urlGuardada) els.apiUrl.value = urlGuardada;
+    else if (urlConfig) els.apiUrl.value = urlConfig;
+
+    const esHostRemoto =
+      window.location.hostname &&
+      window.location.hostname !== "localhost" &&
+      window.location.hostname !== "127.0.0.1";
+    if (esHostRemoto && /127\.0\.0\.1|localhost/i.test(els.apiUrl.value)) {
+      const detalleAvanzado = document.querySelector(".login-avanzado");
+      if (detalleAvanzado) detalleAvanzado.open = true;
+    }
+
+    if (userGuardado) els.loginUsername.value = userGuardado;
+
+    if (!tokenGuardado) {
+      mostrarPantallaLogin();
+      return;
+    }
+
+    estado.token = tokenGuardado;
+    try {
+      const sesion = await apiFetch("/api/v1/auth/me");
+      entrarAlShell(sesion.username);
+      await refrescarTodo();
+    } catch {
+      estado.token = "";
+    }
+  }
+
   function iniciar() {
     cargarPreferencias();
     estado.limit = Number(els.filtroLimit.value) || 50;
-
-    const urlGuardada = localStorage.getItem(STORAGE_URL);
-    const tokenGuardado = localStorage.getItem(STORAGE_TOKEN);
-    if (urlGuardada) els.apiUrl.value = urlGuardada;
-    if (tokenGuardado) els.apiToken.value = tokenGuardado;
-    else els.conexionBox.open = true;
-
     sincronizarSeccionPorDestino();
     inicializarEventos();
     aplicarPreferencias();
-    configurarBotonesParaNuevo();
-    refrescarCamposDerivados();
-    verificarBotonRestaurar();
-
-    if (tokenGuardado) refrescarTodo();
+    prepararFormularioVacio();
+    restaurarSesionInicial();
   }
 
   iniciar();

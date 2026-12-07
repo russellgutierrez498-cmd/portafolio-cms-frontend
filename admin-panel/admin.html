@@ -4,105 +4,239 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel CMS | Russgg</title>
-    <link rel="stylesheet" href="admin.css?v=5">
+    <link rel="stylesheet" href="admin.css?v=6">
 </head>
 <body>
 
-    <header class="topbar">
-        <div class="topbar-inner">
-            <div class="topbar-brand">
-                <a href="admin.html" class="logo">Russ<span>gg</span></a>
+    <!-- PANTALLA DE INICIO DE SESIÓN -->
+    <section id="pantalla-login" class="login-screen" aria-labelledby="login-titulo">
+        <div class="login-card">
+            <div class="login-top">
+                <span class="logo">Russ<span>gg</span></span>
                 <span class="badge-entorno">CMS Interno</span>
             </div>
-            <div class="topbar-acciones">
-                <span id="estado-conexion" class="estado-pill estado-pendiente">Sin verificar</span>
-                <button type="button" id="btn-tema" class="icon-btn" title="Alternar tema claro/oscuro" aria-label="Alternar tema claro u oscuro">
-                    <span id="icono-tema">☀️</span>
-                    <span id="texto-tema">Claro</span>
-                </button>
-                <button type="button" id="btn-personalizar" class="icon-btn" aria-expanded="false" aria-controls="drawer-personalizacion">⚙ Personalizar</button>
-                <button type="button" id="btn-modo-enfoque" class="icon-btn" title="Ocultar navegación y vista previa">⤢ Enfoque</button>
-                <a href="../sitio-publico/index.html" class="nav-btn" target="_blank" rel="noopener noreferrer">Landing</a>
-                <a href="../sitio-publico/blog.html" class="nav-btn" target="_blank" rel="noopener noreferrer">Blog</a>
-            </div>
-        </div>
-    </header>
 
-    <div class="vista-tabs">
-        <div class="segmented" role="group" aria-label="Vista en pantallas pequeñas">
-            <button type="button" data-vista="lista" class="activo">Contenidos</button>
-            <button type="button" data-vista="editor">Editor</button>
-            <button type="button" data-vista="preview">Vista previa</button>
-        </div>
-    </div>
-
-    <main id="app" class="app" data-vista="lista">
-
-        <!-- COLUMNA IZQUIERDA: navegación y opciones -->
-        <aside class="col col-izq" aria-label="Navegación y opciones">
-            <div class="izq-tabs">
-                <div class="segmented" role="group" aria-label="Panel izquierdo">
-                    <button type="button" data-izq="contenidos" class="activo">Contenidos</button>
-                    <button type="button" data-izq="ajustes">Opciones</button>
-                </div>
+            <div>
+                <h1 id="login-titulo" class="login-titulo">Iniciar sesión</h1>
+                <p class="login-sub">Ingresa tus credenciales de administrador para gestionar el portafolio y el blog.</p>
             </div>
 
-            <!-- Pestaña: Contenidos -->
-            <div id="panel-contenidos" class="col-cuerpo">
-                <details id="conexion-box" class="conexion-box">
-                    <summary>
-                        <span>Conexión API</span>
-                        <small id="auth-resumen" class="mono-muted">Sin autenticar</small>
-                    </summary>
-                    <div class="conexion-cuerpo">
+            <div id="login-error" class="login-error oculto" role="alert"></div>
+
+            <form id="form-login" class="login-form" novalidate>
+                <label class="campo">
+                    <span>Usuario</span>
+                    <input type="text" id="login-username" autocomplete="username" placeholder="russell" required>
+                </label>
+
+                <label class="campo">
+                    <span>Contraseña</span>
+                    <div class="input-con-boton">
+                        <input type="password" id="login-password" autocomplete="current-password" placeholder="Contraseña del CMS" required>
+                        <button type="button" id="btn-toggle-pass" class="btn-secundario btn-sm">Mostrar</button>
+                    </div>
+                </label>
+
+                <button type="submit" id="btn-submit-login" class="btn-primario btn-bloque">Entrar al panel</button>
+
+                <details class="login-avanzado">
+                    <summary>Conexión avanzada (URL de API o token directo)</summary>
+                    <div class="login-avanzado-cuerpo">
                         <label class="campo">
-                            <span>URL base</span>
+                            <span>URL del servidor FastAPI</span>
                             <input type="url" id="api-url" value="http://127.0.0.1:8000" placeholder="http://127.0.0.1:8000">
                         </label>
                         <label class="campo">
-                            <span>Bearer Token</span>
+                            <span>Token API estático (opcional, sustituye contraseña)</span>
                             <div class="input-con-boton">
-                                <input type="password" id="api-token" placeholder="dev-cms-token" autocomplete="off">
-                                <button type="button" id="btn-toggle-token" class="btn-secundario btn-sm">Ver</button>
+                                <input type="password" id="api-token-directo" autocomplete="off" placeholder="Opcional para modo CLI/token">
+                                <button type="button" id="btn-usar-token" class="btn-secundario btn-sm">Usar token</button>
                             </div>
                         </label>
-                        <div class="form-acciones">
-                            <button type="button" id="btn-conectar" class="btn-primario btn-sm">Conectar y cargar</button>
-                            <button type="button" id="btn-limpiar-token" class="btn-secundario btn-sm">Limpiar sesión</button>
-                        </div>
                     </div>
                 </details>
+            </form>
 
-                <button type="button" id="btn-nuevo" class="btn-primario btn-bloque">+ Nuevo contenido</button>
+            <div class="campo-label-row">
+                <a href="../sitio-publico/index.html" class="mono-muted" target="_blank" rel="noopener noreferrer">Ver Landing</a>
+                <button type="button" id="btn-tema-login" class="btn-secundario btn-sm">Alternar tema</button>
+            </div>
+        </div>
+    </section>
 
-                <div>
-                    <p class="nav-titulo">Navegación</p>
-                    <nav id="nav-contenidos" class="nav-lista" aria-label="Secciones del sitio">
-                        <button type="button" class="nav-item activo" data-nav="all"><span>Todo el contenido</span><span class="nav-count" data-count="all">—</span></button>
-                        <button type="button" class="nav-item" data-nav="BLOG"><span>📝 Blog</span><span class="nav-count" data-count="BLOG">—</span></button>
-                        <button type="button" class="nav-item" data-nav="LANDING"><span>🏠 Landing</span><span class="nav-count" data-count="LANDING">—</span></button>
-                        <button type="button" class="nav-item nav-sub" data-nav="LANDING:PERFIL"><span>Perfil</span><span class="nav-count" data-count="LANDING:PERFIL">—</span></button>
-                        <button type="button" class="nav-item nav-sub" data-nav="LANDING:PROYECTO"><span>Proyectos</span><span class="nav-count" data-count="LANDING:PROYECTO">—</span></button>
-                        <button type="button" class="nav-item nav-sub" data-nav="LANDING:EVENTO"><span>Eventos</span><span class="nav-count" data-count="LANDING:EVENTO">—</span></button>
-                        <button type="button" class="nav-item nav-sub" data-nav="LANDING:CERTIFICACION"><span>Certificaciones</span><span class="nav-count" data-count="LANDING:CERTIFICACION">—</span></button>
-                    </nav>
+    <!-- APLICACIÓN PRINCIPAL DEL CMS -->
+    <div id="cms-shell" class="cms-shell oculto">
+
+        <!-- BARRA LATERAL FIJA DE NAVEGACIÓN -->
+        <aside class="sidebar" aria-label="Navegación principal del CMS">
+            <div class="sidebar-brand">
+                <a href="admin.html" class="logo">Russ<span>gg</span></a>
+                <span class="badge-entorno">CMS</span>
+            </div>
+
+            <button type="button" id="btn-nuevo-sidebar" class="btn-primario btn-bloque">
+                <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Nuevo contenido</span>
+            </button>
+
+            <nav id="nav-sidebar" class="sidebar-seccion" aria-label="Secciones de contenido">
+                <span class="sidebar-label">Vistas</span>
+                <button type="button" class="nav-item activo" data-nav="resumen">
+                    <span class="nav-item-izq">
+                        <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+                        <span>Panel general</span>
+                    </span>
+                    <span class="nav-count" data-count="all">0</span>
+                </button>
+
+                <button type="button" class="nav-item" data-nav="BLOG">
+                    <span class="nav-item-izq">
+                        <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 5h16v14H4z"></path><line x1="8" y1="9" x2="16" y2="9"></line><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="12" y2="17"></line></svg>
+                        <span>Blog</span>
+                    </span>
+                    <span class="nav-count" data-count="BLOG">0</span>
+                </button>
+
+                <button type="button" class="nav-item" data-nav="LANDING">
+                    <span class="nav-item-izq">
+                        <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line></svg>
+                        <span>Landing completa</span>
+                    </span>
+                    <span class="nav-count" data-count="LANDING">0</span>
+                </button>
+
+                <button type="button" class="nav-item nav-sub" data-nav="LANDING:PERFIL">
+                    <span>Perfil</span>
+                    <span class="nav-count" data-count="LANDING:PERFIL">0</span>
+                </button>
+                <button type="button" class="nav-item nav-sub" data-nav="LANDING:PROYECTO">
+                    <span>Proyectos</span>
+                    <span class="nav-count" data-count="LANDING:PROYECTO">0</span>
+                </button>
+                <button type="button" class="nav-item nav-sub" data-nav="LANDING:EVENTO">
+                    <span>Eventos</span>
+                    <span class="nav-count" data-count="LANDING:EVENTO">0</span>
+                </button>
+                <button type="button" class="nav-item nav-sub" data-nav="LANDING:CERTIFICACION">
+                    <span>Certificaciones</span>
+                    <span class="nav-count" data-count="LANDING:CERTIFICACION">0</span>
+                </button>
+
+                <span class="sidebar-label">Por estado</span>
+                <button type="button" class="nav-item" data-nav="STATUS:BORRADOR">
+                    <span>Borradores</span>
+                    <span class="nav-count" data-count="st:BORRADOR">0</span>
+                </button>
+                <button type="button" class="nav-item" data-nav="STATUS:PUBLICADO">
+                    <span>Publicados</span>
+                    <span class="nav-count" data-count="st:PUBLICADO">0</span>
+                </button>
+                <button type="button" class="nav-item" data-nav="STATUS:ARCHIVADO">
+                    <span>Archivados</span>
+                    <span class="nav-count" data-count="st:ARCHIVADO">0</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-pie">
+                <div class="sidebar-links-sitio">
+                    <a href="../sitio-publico/index.html" class="btn-secundario btn-sm" target="_blank" rel="noopener noreferrer">Landing</a>
+                    <a href="../sitio-publico/blog.html" class="btn-secundario btn-sm" target="_blank" rel="noopener noreferrer">Blog</a>
                 </div>
 
-                <div>
-                    <p class="nav-titulo">Estado</p>
-                    <div id="chips-estado" class="chips-estado">
-                        <button type="button" class="chip-estado activo" data-status="">Todos <span data-count="st:ALL">—</span></button>
-                        <button type="button" class="chip-estado" data-status="BORRADOR">Borradores <span data-count="st:BORRADOR">—</span></button>
-                        <button type="button" class="chip-estado" data-status="PUBLICADO">Publicados <span data-count="st:PUBLICADO">—</span></button>
-                        <button type="button" class="chip-estado" data-status="ARCHIVADO">Archivados <span data-count="st:ARCHIVADO">—</span></button>
+                <div class="sidebar-links-sitio">
+                    <button type="button" id="btn-tema" class="btn-secundario btn-sm" title="Alternar tema claro u oscuro">
+                        <span id="texto-tema">Modo claro</span>
+                    </button>
+                    <button type="button" id="btn-personalizar" class="btn-secundario btn-sm" aria-expanded="false" aria-controls="drawer-personalizacion">
+                        Apariencia
+                    </button>
+                </div>
+
+                <div class="sidebar-usuario">
+                    <div class="usuario-info">
+                        <span id="usuario-activo" class="usuario-nombre">russell</span>
+                        <span id="estado-conexion" class="mono-muted">Conectado</span>
+                    </div>
+                    <button type="button" id="btn-cerrar-sesion" class="btn-secundario btn-sm">Salir</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CONTENEDOR PRINCIPAL -->
+        <main class="main-area">
+
+            <!-- VISTA 1: EXPLORADOR DE CONTENIDOS Y RESUMEN -->
+            <section id="vista-explorador" class="explorador" aria-labelledby="explorador-titulo">
+                <header class="explorador-header">
+                    <div>
+                        <p id="explorador-eyebrow" class="eyebrow">Inventario del CMS</p>
+                        <h1 id="explorador-titulo" class="explorador-titulo">Panel general</h1>
+                    </div>
+                    <div class="explorador-acciones">
+                        <button type="button" id="btn-sincronizar" class="btn-secundario" title="Importar faltantes y regenerar contenido.json">
+                            Sincronizar JSON
+                        </button>
+                        <button type="button" id="btn-recargar" class="btn-secundario">Recargar</button>
+                        <button type="button" id="btn-nuevo-header" class="btn-primario">Crear contenido</button>
+                    </div>
+                </header>
+
+                <div id="bloque-resumen-kpis" class="resumen-grid">
+                    <div class="kpi-card">
+                        <span class="kpi-label">Total en base de datos</span>
+                        <span id="kpi-total" class="kpi-valor kpi-accent">0</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Publicados en sitio</span>
+                        <span id="kpi-publicados" class="kpi-valor kpi-ok">0</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Borradores en trabajo</span>
+                        <span id="kpi-borradores" class="kpi-valor kpi-warn">0</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Archivados</span>
+                        <span id="kpi-archivados" class="kpi-valor kpi-danger">0</span>
                     </div>
                 </div>
 
-                <div class="fila-dos">
+                <div id="bloque-atajos" class="atajos-creacion">
+                    <span class="atajos-label">Creación directa:</span>
+                    <button type="button" class="btn-secundario btn-sm" data-crear-rapido="BLOG:NINGUNA">Nuevo artículo de Blog</button>
+                    <button type="button" class="btn-secundario btn-sm" data-crear-rapido="LANDING:PROYECTO">Nuevo proyecto</button>
+                    <button type="button" class="btn-secundario btn-sm" data-crear-rapido="LANDING:EVENTO">Nuevo evento</button>
+                    <button type="button" class="btn-secundario btn-sm" data-crear-rapido="LANDING:CERTIFICACION">Nueva certificación</button>
+                    <button type="button" class="btn-secundario btn-sm" data-crear-rapido="LANDING:PERFIL">Actualizar perfil</button>
+                </div>
+
+                <div class="filtros-panel">
                     <label class="campo">
-                        <span>Buscar</span>
-                        <input type="search" id="filtro-buscar" placeholder="Título, slug, etiqueta...">
+                        <span>Buscar contenido</span>
+                        <input type="search" id="filtro-buscar" placeholder="Filtrar por título, slug, texto o etiqueta...">
                     </label>
+
+                    <label class="campo">
+                        <span>Estado</span>
+                        <select id="filtro-status">
+                            <option value="">Todos</option>
+                            <option value="BORRADOR">Borrador</option>
+                            <option value="PUBLICADO">Publicado</option>
+                            <option value="ARCHIVADO">Archivado</option>
+                        </select>
+                    </label>
+
+                    <label class="campo">
+                        <span>Ordenar por</span>
+                        <select id="filtro-orden">
+                            <option value="recientes">Más recientes</option>
+                            <option value="antiguos">Más antiguos</option>
+                            <option value="titulo">Título (A - Z)</option>
+                        </select>
+                    </label>
+
                     <label class="campo">
                         <span>Por página</span>
                         <select id="filtro-limit">
@@ -111,247 +245,292 @@
                             <option value="100">100</option>
                         </select>
                     </label>
+
+                    <button type="button" id="btn-limpiar-filtros" class="btn-secundario">Restablecer</button>
                 </div>
 
-                <div class="campo-label-row">
-                    <span id="resumen-total" class="mono-muted">0 registros</span>
-                    <button type="button" id="btn-recargar" class="btn-secundario btn-sm">↻ Recargar</button>
-                </div>
-
-                <div id="lista-items" class="items-lista" aria-live="polite">
-                    <div class="estado-vacio">
-                        Abre <strong>Conexión API</strong>, ingresa tu Bearer Token y presiona <strong>Conectar y cargar</strong>.
+                <div class="tabla-panel">
+                    <div class="tabla-wrap-cms">
+                        <table class="tabla-cms">
+                            <thead>
+                                <tr>
+                                    <th>Contenido</th>
+                                    <th>Ubicación</th>
+                                    <th>Estado</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-items" aria-live="polite">
+                                <tr>
+                                    <td colspan="5" class="estado-vacio">Cargando inventario...</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
-                </div>
 
-                <div class="paginacion">
-                    <button type="button" id="btn-prev-pagina" class="btn-secundario btn-sm" disabled>←</button>
-                    <span id="info-pagina" class="mono-muted">Página 1</span>
-                    <button type="button" id="btn-next-pagina" class="btn-secundario btn-sm" disabled>→</button>
-                </div>
-            </div>
-
-            <!-- Pestaña: Opciones del documento -->
-            <div id="panel-ajustes" class="col-cuerpo oculto">
-                <button type="button" id="btn-restaurar-autosave" class="btn-secundario btn-sm oculto">↺ Restaurar borrador autoguardado</button>
-
-                <div class="grupo-ajustes">
-                    <p class="grupo-titulo">Documento</p>
-                    <div class="campo-label-row">
-                        <span class="mono-muted">Estado actual</span>
-                        <span id="badge-modo" class="status-badge status-BORRADOR">BORRADOR</span>
-                    </div>
-                    <label class="campo">
-                        <span class="campo-label-row">
-                            <span>Slug *</span>
-                            <small id="nota-slug" class="mono-muted">Se genera del título</small>
-                        </span>
-                        <div class="input-con-boton">
-                            <input type="text" id="campo-slug" maxlength="160" placeholder="mi-articulo">
-                            <button type="button" id="btn-regenerar-slug" class="btn-secundario btn-sm" title="Regenerar desde el título">↻</button>
+                    <div class="tabla-pie">
+                        <span id="resumen-total" class="mono-muted">0 registros</span>
+                        <div class="explorador-acciones">
+                            <button type="button" id="btn-prev-pagina" class="btn-secundario btn-sm" disabled>Anterior</button>
+                            <span id="info-pagina" class="mono-muted">Página 1 de 1</span>
+                            <button type="button" id="btn-next-pagina" class="btn-secundario btn-sm" disabled>Siguiente</button>
                         </div>
-                    </label>
-                    <div class="fila-dos">
-                        <label class="campo">
-                            <span>Destino *</span>
-                            <select id="campo-destino">
-                                <option value="BLOG">BLOG</option>
-                                <option value="LANDING">LANDING</option>
-                            </select>
-                        </label>
-                        <label class="campo">
-                            <span>Sección *</span>
-                            <select id="campo-seccion">
-                                <option value="NINGUNA">NINGUNA</option>
-                                <option value="PERFIL">PERFIL</option>
-                                <option value="PROYECTO">PROYECTO</option>
-                                <option value="EVENTO">EVENTO</option>
-                                <option value="CERTIFICACION">CERTIFICACION</option>
-                            </select>
-                        </label>
                     </div>
-                    <label class="campo">
-                        <span>Plantilla de contenido</span>
-                        <select id="select-plantilla">
-                            <option value="">Insertar plantilla...</option>
-                            <option value="BLOG">Artículo técnico</option>
-                            <option value="PROYECTO">Proyecto</option>
-                            <option value="EVENTO">Evento</option>
-                            <option value="CERTIFICACION">Certificación</option>
-                            <option value="PERFIL">Perfil</option>
-                        </select>
-                    </label>
                 </div>
+            </section>
 
-                <div class="grupo-ajustes">
-                    <p class="grupo-titulo">Etiquetas</p>
-                    <div class="campo">
-                        <span class="campo-label-row">
-                            <label for="campo-tags">Separadas por coma</label>
-                            <small id="contador-tags" class="mono-muted">0 / 20</small>
-                        </span>
-                        <input type="text" id="campo-tags" placeholder="Python, FastAPI, SQLite">
-                        <div id="preview-tags" class="tags-preview" aria-live="polite"></div>
-                        <div id="tags-sugeridas" class="tags-sugeridas"></div>
+            <!-- VISTA 2: ESTUDIO DE EDICIÓN EN 3 PANELES -->
+            <section id="vista-estudio" class="estudio oculto" data-tab-movil="redaccion" aria-labelledby="titulo-formulario">
+                <header class="estudio-topbar">
+                    <div class="estudio-topbar-izq">
+                        <button type="button" id="btn-volver-listado" class="btn-secundario btn-sm">
+                            <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <line x1="19" y1="12" x2="5" y2="12"></line>
+                                <polyline points="11 18 5 12 11 6"></polyline>
+                            </svg>
+                            <span>Volver al listado</span>
+                        </button>
+                        <span id="titulo-formulario" class="estudio-migas">Nuevo borrador</span>
+                        <span id="badge-modo" class="status-badge status-BORRADOR">BORRADOR</span>
+                        <span id="estado-autosave" class="autosave-pill inactivo">Sin cambios locales</span>
+                        <button type="button" id="btn-restaurar-autosave" class="btn-secundario btn-sm oculto">Restaurar autoguardado</button>
+                    </div>
+
+                    <div class="estudio-topbar-der">
+                        <button type="button" id="btn-toggle-ajustes" class="btn-secundario btn-sm activo" title="Mostrar u ocultar panel de propiedades">Propiedades</button>
+                        <button type="button" id="btn-toggle-preview" class="btn-secundario btn-sm activo" title="Mostrar u ocultar vista previa">Vista previa</button>
+                        <button type="button" id="btn-guardar" class="btn-primario btn-sm">Guardar borrador</button>
+                        <button type="button" id="btn-guardar-publicar" class="btn-exito btn-sm">Publicar</button>
+                        <button type="button" id="btn-duplicar-editor" class="btn-secundario btn-sm oculto">Duplicar</button>
+                        <button type="button" id="btn-archivar-editor" class="btn-advertencia btn-sm oculto">Archivar</button>
+                        <button type="button" id="btn-eliminar-editor" class="btn-peligro btn-sm oculto">Eliminar</button>
+                    </div>
+                </header>
+
+                <div class="estudio-tabs-movil">
+                    <div class="segmented" role="group" aria-label="Paneles del estudio en pantallas pequeñas">
+                        <button type="button" data-tab-estudio="ajustes">Propiedades</button>
+                        <button type="button" data-tab-estudio="redaccion" class="activo">Redacción</button>
+                        <button type="button" data-tab-estudio="preview">Vista previa</button>
                     </div>
                 </div>
 
-                <div class="grupo-ajustes">
-                    <p class="grupo-titulo">Metadatos y SEO</p>
-                    <label class="campo">
-                        <span class="campo-label-row">
-                            <span>Extracto (meta description)</span>
-                            <small id="contador-excerpt" class="mono-muted">0 / 160</small>
-                        </span>
-                        <textarea id="campo-excerpt" rows="3" maxlength="160" placeholder="Resumen breve para tarjetas y SEO..."></textarea>
-                    </label>
-                    <label class="campo">
-                        <span>Imagen de portada (URL)</span>
-                        <input type="url" id="campo-cover-url" placeholder="https://...">
-                    </label>
-                    <div id="cover-preview-box" class="cover-preview-box oculto">
-                        <img id="cover-preview-img" class="cover-preview-img" alt="Vista previa de portada">
-                        <p id="cover-preview-estado" class="mono-muted">Validando imagen...</p>
+                <div class="estudio-grid">
+                    <!-- PANEL 1: PROPIEDADES Y METADATOS -->
+                    <aside class="estudio-col estudio-ajustes" aria-label="Propiedades del documento">
+                        <div class="estudio-scroll">
+                            <input type="hidden" id="edit-item-id">
+
+                            <div class="grupo-ajustes">
+                                <p class="grupo-titulo">Ubicación y URL</p>
+                                <div class="fila-dos">
+                                    <label class="campo">
+                                        <span>Destino *</span>
+                                        <select id="campo-destino">
+                                            <option value="BLOG">BLOG</option>
+                                            <option value="LANDING">LANDING</option>
+                                        </select>
+                                    </label>
+                                    <label class="campo">
+                                        <span>Sección *</span>
+                                        <select id="campo-seccion">
+                                            <option value="NINGUNA">NINGUNA</option>
+                                            <option value="PERFIL">PERFIL</option>
+                                            <option value="PROYECTO">PROYECTO</option>
+                                            <option value="EVENTO">EVENTO</option>
+                                            <option value="CERTIFICACION">CERTIFICACION</option>
+                                        </select>
+                                    </label>
+                                </div>
+
+                                <label class="campo">
+                                    <span class="campo-label-row">
+                                        <span>Slug *</span>
+                                        <small id="nota-slug" class="mono-muted">Automático desde el título</small>
+                                    </span>
+                                    <div class="input-con-boton">
+                                        <input type="text" id="campo-slug" maxlength="160" placeholder="arquitectura-fastapi">
+                                        <button type="button" id="btn-regenerar-slug" class="btn-secundario btn-sm">Generar</button>
+                                    </div>
+                                </label>
+
+                                <label class="campo">
+                                    <span>Plantilla rápida</span>
+                                    <select id="select-plantilla">
+                                        <option value="">Seleccionar estructura...</option>
+                                        <option value="BLOG">Artículo técnico (Blog)</option>
+                                        <option value="PROYECTO">Tarjeta de proyecto</option>
+                                        <option value="EVENTO">Participación en evento</option>
+                                        <option value="CERTIFICACION">Certificación obtenida</option>
+                                        <option value="PERFIL">Descripción de perfil</option>
+                                    </select>
+                                </label>
+                            </div>
+
+                            <div class="grupo-ajustes">
+                                <p class="grupo-titulo">Etiquetas</p>
+                                <div class="campo">
+                                    <span class="campo-label-row">
+                                        <label for="campo-tags">Separadas por coma o Enter</label>
+                                        <small id="contador-tags" class="mono-muted">0 / 20</small>
+                                    </span>
+                                    <input type="text" id="campo-tags" placeholder="Python, FastAPI, SQLite">
+                                    <div id="preview-tags" class="tags-preview" aria-live="polite"></div>
+                                    <div id="tags-sugeridas" class="tags-sugeridas"></div>
+                                </div>
+                            </div>
+
+                            <div class="grupo-ajustes">
+                                <p class="grupo-titulo">Metadatos editoriales</p>
+                                <label class="campo">
+                                    <span class="campo-label-row">
+                                        <span>Extracto corto</span>
+                                        <small id="contador-excerpt" class="mono-muted">0 / 160</small>
+                                    </span>
+                                    <textarea id="campo-excerpt" rows="3" maxlength="160" placeholder="Resumen opcional para previsualización y control editorial..."></textarea>
+                                </label>
+
+                                <label class="campo">
+                                    <span>URL de imagen de portada</span>
+                                    <input type="url" id="campo-cover-url" placeholder="https://...">
+                                </label>
+                                <div id="cover-preview-box" class="cover-preview-box oculto">
+                                    <img id="cover-preview-img" class="cover-preview-img" alt="Miniatura de portada">
+                                    <p id="cover-preview-estado" class="mono-muted">Verificando imagen...</p>
+                                </div>
+
+                                <div class="switch-row">
+                                    <span>Destacar en el panel</span>
+                                    <label class="switch-control" aria-label="Destacar en el panel">
+                                        <input type="checkbox" id="campo-featured">
+                                        <span class="switch-slider"></span>
+                                    </label>
+                                </div>
+
+                                <div class="fila-dos">
+                                    <label class="campo">
+                                        <span>Prioridad</span>
+                                        <input type="number" id="campo-priority" min="0" max="999" value="0">
+                                    </label>
+                                    <label class="campo">
+                                        <span>Fecha objetivo</span>
+                                        <input type="datetime-local" id="campo-scheduled-at">
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <!-- PANEL 2: REDACCIÓN CENTRAL -->
+                    <div class="estudio-col estudio-redaccion">
+                        <div class="estudio-scroll">
+                            <div id="banner-solo-lectura" class="banner-solo-lectura oculto">
+                                Este registro está ARCHIVADO y es inmutable en el servidor. Usa "Duplicar" en la barra superior si deseas crear una nueva versión editable.
+                            </div>
+
+                            <div class="campo">
+                                <span class="campo-label-row">
+                                    <label for="campo-title">Título *</label>
+                                    <small id="contador-titulo" class="mono-muted">0 / 120</small>
+                                </span>
+                                <input type="text" id="campo-title" class="titulo-input" maxlength="120" placeholder="Escribe el título aquí...">
+                            </div>
+
+                            <div class="editor-bloque">
+                                <div id="editor-toolbar" class="editor-toolbar" role="toolbar" aria-label="Herramientas de formato Markdown">
+                                    <button type="button" class="toolbar-btn" data-md="h2" title="Subtítulo H2">H2</button>
+                                    <button type="button" class="toolbar-btn" data-md="h3" title="Subtítulo H3">H3</button>
+                                    <button type="button" class="toolbar-btn" data-md="bold" title="Negrita (Ctrl+B)">Negrita</button>
+                                    <button type="button" class="toolbar-btn" data-md="italic" title="Cursiva (Ctrl+I)">Cursiva</button>
+                                    <button type="button" class="toolbar-btn" data-md="code" title="Código en línea">Código</button>
+                                    <select id="select-lang-codigo" class="toolbar-select" aria-label="Lenguaje del bloque de código">
+                                        <option value="python">python</option>
+                                        <option value="javascript">javascript</option>
+                                        <option value="typescript">typescript</option>
+                                        <option value="java">java</option>
+                                        <option value="sql">sql</option>
+                                        <option value="bash">bash</option>
+                                        <option value="html">html</option>
+                                        <option value="css">css</option>
+                                        <option value="json">json</option>
+                                    </select>
+                                    <button type="button" class="toolbar-btn" data-md="codeblock" title="Insertar bloque de código">Bloque</button>
+                                    <span class="toolbar-sep"></span>
+                                    <button type="button" class="toolbar-btn" data-md="ul" title="Lista de viñetas">Lista</button>
+                                    <button type="button" class="toolbar-btn" data-md="ol" title="Lista numerada">Numerada</button>
+                                    <button type="button" class="toolbar-btn" data-md="quote" title="Cita">Cita</button>
+                                    <button type="button" class="toolbar-btn" data-md="link" title="Enlace (Ctrl+K)">Enlace</button>
+                                    <button type="button" class="toolbar-btn" id="btn-toggle-imagen" title="Insertar imagen">Imagen</button>
+                                    <button type="button" class="toolbar-btn" data-md="table" title="Insertar tabla">Tabla</button>
+                                    <button type="button" class="toolbar-btn" data-md="hr" title="Línea divisoria">Línea</button>
+                                    <span class="toolbar-sep"></span>
+                                    <button type="button" class="toolbar-btn" id="btn-copiar-md" title="Copiar contenido Markdown">Copiar MD</button>
+                                    <button type="button" class="toolbar-btn" id="btn-reset-form" title="Vaciar formulario">Vaciar</button>
+                                </div>
+
+                                <div id="panel-imagen" class="toolbar-subpanel oculto">
+                                    <input type="url" id="img-url" placeholder="https://ejemplo.com/recurso.webp">
+                                    <input type="text" id="img-alt" placeholder="Descripción alternativa (alt)">
+                                    <button type="button" id="btn-insertar-imagen" class="btn-primario btn-sm">Insertar</button>
+                                    <button type="button" id="btn-cancelar-imagen" class="btn-secundario btn-sm">Cancelar</button>
+                                </div>
+
+                                <textarea id="campo-content" maxlength="100000" placeholder="Redacta el contenido en Markdown. Atajos: Ctrl+S guardar, Ctrl+B negrita, Ctrl+I cursiva, Ctrl+K enlace."></textarea>
+
+                                <div class="editor-metricas">
+                                    <small id="metricas-texto" class="mono-muted">0 palabras · 0 caracteres · 1 min de lectura</small>
+                                    <small id="nota-content" class="mono-muted">Opcional en borrador; requerido para publicar.</small>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="switch-row">
-                        <span>★ Destacar (Featured)</span>
-                        <label class="switch-control" aria-label="Destacar contenido">
-                            <input type="checkbox" id="campo-featured">
-                            <span class="switch-slider"></span>
-                        </label>
-                    </div>
-                    <div class="fila-dos">
-                        <label class="campo">
-                            <span>Prioridad</span>
-                            <input type="number" id="campo-priority" min="0" max="999" value="0">
-                        </label>
-                        <label class="campo">
-                            <span>Programar</span>
-                            <input type="datetime-local" id="campo-scheduled-at">
-                        </label>
-                    </div>
-                    <p class="mono-muted">Los metadatos SEO se guardan en este navegador; la API solo almacena título, slug, destino, sección, contenido y etiquetas.</p>
+
+                    <!-- PANEL 3: VISTA PREVIA EN VIVO -->
+                    <aside class="estudio-col estudio-preview" aria-label="Vista previa en tiempo real">
+                        <div class="preview-header">
+                            <div>
+                                <p class="eyebrow">Vista previa</p>
+                                <small id="preview-etiqueta" class="mono-muted">Blog · Artículo</small>
+                            </div>
+                            <div class="preview-controles">
+                                <div id="grupo-modo-preview-blog" class="segmented" role="group" aria-label="Formato de vista previa del blog">
+                                    <button type="button" data-preview-mode="articulo" class="activo">Artículo</button>
+                                    <button type="button" data-preview-mode="tarjeta">Tarjeta</button>
+                                </div>
+                                <div class="segmented" role="group" aria-label="Tema de la vista previa">
+                                    <button type="button" data-preview-bg="dark" class="activo">Oscuro</button>
+                                    <button type="button" data-preview-bg="light">Claro</button>
+                                </div>
+                                <div class="segmented" role="group" aria-label="Ancho de pantalla">
+                                    <button type="button" data-preview-device="desktop" class="activo">Web</button>
+                                    <button type="button" data-preview-device="mobile">Móvil</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="preview-lienzo">
+                            <div id="preview-sitio" class="sim" data-preview-theme="dark" data-device="desktop"></div>
+                        </div>
+                    </aside>
                 </div>
-            </div>
-        </aside>
+            </section>
+        </main>
+    </div>
 
-        <!-- COLUMNA CENTRAL: edición -->
-        <section class="col col-centro" aria-labelledby="titulo-formulario">
-            <div class="col-cabecera">
-                <div>
-                    <p class="eyebrow">Editor</p>
-                    <h1 id="titulo-formulario" class="card-titulo">Nuevo borrador</h1>
-                </div>
-                <span id="estado-autosave" class="autosave-pill inactivo">Sin cambios pendientes</span>
-            </div>
-
-            <div class="col-cuerpo">
-                <input type="hidden" id="edit-item-id">
-                <div id="banner-solo-lectura" class="banner-solo-lectura oculto">Contenido ARCHIVADO: es inmutable. Solo puedes verlo o duplicarlo como nuevo borrador.</div>
-
-                <div class="campo">
-                    <span class="campo-label-row">
-                        <label for="campo-title">Título *</label>
-                        <small id="contador-titulo" class="mono-muted">0 / 120</small>
-                    </span>
-                    <input type="text" id="campo-title" class="titulo-input" maxlength="120" placeholder="Escribe un título...">
-                </div>
-
-                <div class="editor-bloque">
-                    <div id="editor-toolbar" class="editor-toolbar" role="toolbar" aria-label="Formato Markdown">
-                        <button type="button" class="toolbar-btn" data-md="h2" title="Subtítulo H2">H2</button>
-                        <button type="button" class="toolbar-btn" data-md="h3" title="Subtítulo H3">H3</button>
-                        <button type="button" class="toolbar-btn" data-md="bold" title="Negrita (Ctrl+B)">B</button>
-                        <button type="button" class="toolbar-btn" data-md="italic" title="Cursiva (Ctrl+I)">I</button>
-                        <button type="button" class="toolbar-btn" data-md="code" title="Código en línea">`c`</button>
-                        <select id="select-lang-codigo" class="toolbar-select" aria-label="Lenguaje del bloque de código">
-                            <option value="python">python</option>
-                            <option value="javascript">javascript</option>
-                            <option value="typescript">typescript</option>
-                            <option value="java">java</option>
-                            <option value="sql">sql</option>
-                            <option value="bash">bash</option>
-                            <option value="html">html</option>
-                            <option value="css">css</option>
-                            <option value="json">json</option>
-                        </select>
-                        <button type="button" class="toolbar-btn" data-md="codeblock" title="Bloque de código">{ }</button>
-                        <span class="toolbar-sep"></span>
-                        <button type="button" class="toolbar-btn" data-md="ul" title="Lista con viñetas">• Lista</button>
-                        <button type="button" class="toolbar-btn" data-md="ol" title="Lista numerada">1. Lista</button>
-                        <button type="button" class="toolbar-btn" data-md="quote" title="Cita">&gt; Cita</button>
-                        <button type="button" class="toolbar-btn" data-md="link" title="Enlace (Ctrl+K)">🔗 Enlace</button>
-                        <button type="button" class="toolbar-btn" id="btn-toggle-imagen" title="Insertar imagen">🖼 Imagen</button>
-                        <button type="button" class="toolbar-btn" data-md="table" title="Tabla Markdown">⊞ Tabla</button>
-                        <button type="button" class="toolbar-btn" data-md="hr" title="Separador">---</button>
-                    </div>
-
-                    <div id="panel-imagen" class="toolbar-subpanel oculto">
-                        <input type="url" id="img-url" placeholder="https://ejemplo.com/imagen.webp">
-                        <input type="text" id="img-alt" placeholder="Texto alternativo (alt)">
-                        <button type="button" id="btn-insertar-imagen" class="btn-primario btn-sm">Insertar</button>
-                        <button type="button" id="btn-cancelar-imagen" class="btn-secundario btn-sm">Cancelar</button>
-                    </div>
-
-                    <textarea id="campo-content" maxlength="100000" placeholder="Escribe en Markdown. Atajos: Ctrl+B, Ctrl+I, Ctrl+K. Obligatorio para publicar."></textarea>
-
-                    <div class="editor-metricas">
-                        <small id="metricas-texto" class="mono-muted">0 palabras · 0 caracteres · ~1 min de lectura</small>
-                        <small id="nota-content" class="mono-muted">Opcional en borrador; obligatorio al publicar.</small>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-pie">
-                <div class="form-acciones">
-                    <button type="button" id="btn-guardar" class="btn-primario">Guardar Borrador</button>
-                    <button type="button" id="btn-guardar-publicar" class="btn-exito">Publicar Ahora</button>
-                    <button type="button" id="btn-archivar-editor" class="btn-advertencia oculto">Archivar</button>
-                    <button type="button" id="btn-duplicar-editor" class="btn-secundario oculto">Duplicar</button>
-                    <span class="espaciador"></span>
-                    <button type="button" id="btn-eliminar-editor" class="btn-peligro oculto">Eliminar</button>
-                    <button type="button" id="btn-reset-form" class="btn-secundario">Limpiar</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- COLUMNA DERECHA: vista previa en vivo -->
-        <aside class="col col-der" aria-label="Vista previa en vivo">
-            <div class="col-cabecera">
-                <div>
-                    <p class="eyebrow">Vista previa en vivo</p>
-                    <small id="preview-etiqueta" class="mono-muted">Blog · Artículo</small>
-                </div>
-                <div class="preview-controles">
-                    <div class="segmented" role="group" aria-label="Tema del sitio en la vista previa">
-                        <button type="button" data-preview-bg="dark" class="activo">Oscuro</button>
-                        <button type="button" data-preview-bg="light">Claro</button>
-                    </div>
-                    <div class="segmented" role="group" aria-label="Dispositivo">
-                        <button type="button" data-preview-device="desktop" class="activo">🖥</button>
-                        <button type="button" data-preview-device="mobile">📱</button>
-                    </div>
-                </div>
-            </div>
-            <div class="preview-lienzo">
-                <div id="preview-sitio" class="sim" data-preview-theme="dark" data-device="desktop"></div>
-            </div>
-        </aside>
-    </main>
-
-    <!-- Drawer de personalización -->
+    <!-- DRAWER DE APARIENCIA -->
     <div id="drawer-personalizacion" class="drawer-backdrop oculto" role="dialog" aria-modal="true" aria-labelledby="drawer-titulo">
         <aside class="drawer-panel">
             <div class="drawer-header">
                 <div>
-                    <p class="eyebrow">Preferencias visuales</p>
-                    <h2 id="drawer-titulo" class="card-titulo">Personalizar panel</h2>
+                    <p class="eyebrow">Preferencias</p>
+                    <h2 id="drawer-titulo" class="card-titulo">Apariencia del CMS</h2>
                 </div>
                 <button type="button" id="btn-cerrar-drawer" class="btn-secundario btn-sm">Cerrar</button>
             </div>
             <div class="drawer-cuerpo">
                 <div class="pref-bloque">
-                    <span class="pref-titulo">Tema de interfaz</span>
+                    <span class="pref-titulo">Tema del panel</span>
                     <div class="segmented" role="group" aria-label="Tema del panel">
                         <button type="button" data-pref-tema="dark">Oscuro</button>
                         <button type="button" data-pref-tema="light">Claro</button>
@@ -368,7 +547,7 @@
                     </div>
                 </div>
                 <div class="pref-bloque">
-                    <span class="pref-titulo">Tipografía del editor</span>
+                    <span class="pref-titulo">Tipografía de escritura</span>
                     <div class="segmented" role="group" aria-label="Tipografía del editor">
                         <button type="button" data-pref-font="sans">Sans-serif</button>
                         <button type="button" data-pref-font="serif">Serif</button>
@@ -376,14 +555,14 @@
                     </div>
                 </div>
                 <div class="pref-bloque">
-                    <span class="pref-titulo">Tamaño de fuente del editor</span>
+                    <span class="pref-titulo">Tamaño de letra del editor</span>
                     <div class="rango-control">
                         <input type="range" id="rango-font-size" min="13" max="20" step="1" value="15" aria-label="Tamaño de fuente">
                         <span id="valor-font-size" class="mono-muted">15px</span>
                     </div>
                 </div>
                 <div class="pref-bloque">
-                    <span class="pref-titulo">Densidad de interfaz</span>
+                    <span class="pref-titulo">Densidad de tablas y paneles</span>
                     <div class="segmented" role="group" aria-label="Densidad">
                         <button type="button" data-pref-densidad="comoda">Cómoda</button>
                         <button type="button" data-pref-densidad="compacta">Compacta</button>
@@ -391,18 +570,18 @@
                 </div>
             </div>
             <div class="drawer-pie">
-                <button type="button" id="btn-reset-prefs" class="btn-secundario btn-sm">Restaurar valores</button>
-                <button type="button" id="btn-listo-drawer" class="btn-primario btn-sm">Listo</button>
+                <button type="button" id="btn-reset-prefs" class="btn-secundario btn-sm">Restablecer</button>
+                <button type="button" id="btn-listo-drawer" class="btn-primario btn-sm">Aplicar</button>
             </div>
         </aside>
     </div>
 
-    <!-- Modal de confirmación -->
+    <!-- MODAL DE CONFIRMACIÓN -->
     <div id="modal-confirmar" class="modal-backdrop oculto" role="dialog" aria-modal="true" aria-labelledby="modal-confirmar-titulo">
         <div class="modal-panel">
             <div class="modal-header">
                 <h2 id="modal-confirmar-titulo" class="card-titulo">Confirmar acción</h2>
-                <button type="button" id="btn-cerrar-confirmar" class="btn-secundario btn-sm">✕</button>
+                <button type="button" id="btn-cerrar-confirmar" class="btn-secundario btn-sm">Cerrar</button>
             </div>
             <div class="modal-cuerpo">
                 <p id="modal-confirmar-texto"></p>
@@ -416,6 +595,7 @@
 
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-    <script src="admin.js?v=5"></script>
+    <script src="../sitio-publico/js/config.js"></script>
+    <script src="admin.js?v=7"></script>
 </body>
 </html>

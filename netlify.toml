@@ -21,6 +21,11 @@
   to = "/admin-panel/admin.html"
   status = 302
 
+[[redirects]]
+  from = "/image/*"
+  to = "/sitio-publico/image/:splat"
+  status = 200
+
 [[headers]]
   for = "/sitio-publico/data/contenido.json"
   [headers.values]

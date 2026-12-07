@@ -7,6 +7,9 @@
     { "source": "/cms", "destination": "/admin-panel/admin.html", "permanent": false },
     { "source": "/admin", "destination": "/admin-panel/admin.html", "permanent": false }
   ],
+  "rewrites": [
+    { "source": "/image/:path*", "destination": "/sitio-publico/image/:path*" }
+  ],
   "headers": [
     {
       "source": "/sitio-publico/data/contenido.json",

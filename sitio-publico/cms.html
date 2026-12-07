@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Russgg CMS | Plataforma Editorial Headless y Generación Estática</title>
+    <link rel="stylesheet" href="style.css?v=3">
+    <style>
+        .cms-hero {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 130px 24px 56px;
+        }
+        .cms-hero-badge {
+            display: inline-block;
+            font-family: 'Cascadia Code', Consolas, monospace;
+            font-size: 0.78rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--acento);
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 18px;
+        }
+        .cms-hero h1 {
+            font-size: clamp(2.1rem, 4.2vw, 3.2rem);
+            line-height: 1.15;
+            color: var(--texto-principal);
+            margin-bottom: 18px;
+            max-width: 820px;
+        }
+        .cms-hero p {
+            color: var(--texto-secundario);
+            font-size: 1.08rem;
+            line-height: 1.75;
+            max-width: 740px;
+            margin-bottom: 30px;
+        }
+        .cms-cta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .btn-primario-solido {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: var(--acento);
+            color: #090f1d;
+            font-weight: 700;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .btn-primario-solido:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+        .cms-section {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 36px 24px 64px;
+        }
+        .cms-metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            margin-top: 24px;
+        }
+        .cms-metric-card {
+            background: var(--bg-secundario);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 22px;
+        }
+        .cms-metric-val {
+            display: block;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--acento);
+            font-family: 'Cascadia Code', Consolas, monospace;
+            margin-bottom: 6px;
+        }
+        .cms-metric-lbl {
+            color: var(--texto-secundario);
+            font-size: 0.9rem;
+        }
+        .cms-features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 22px;
+            margin-top: 28px;
+        }
+        .cms-feature-card {
+            background: var(--bg-secundario);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 26px;
+        }
+        .cms-feature-tag {
+            font-family: 'Cascadia Code', Consolas, monospace;
+            font-size: 0.76rem;
+            color: var(--acento);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .cms-feature-card h3 {
+            color: var(--texto-principal);
+            font-size: 1.18rem;
+            margin-bottom: 10px;
+        }
+        .cms-feature-card p {
+            color: var(--texto-secundario);
+            font-size: 0.95rem;
+            line-height: 1.65;
+            margin-bottom: 14px;
+        }
+        .cms-endpoint-link {
+            font-family: 'Cascadia Code', Consolas, monospace;
+            font-size: 0.82rem;
+            color: var(--acento);
+            text-decoration: none;
+            word-break: break-all;
+        }
+        .cms-endpoint-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="nav-container">
+            <a href="index.html" class="logo">Russ<span>gg</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Portafolio</a></li>
+                <li><a href="blog.html">Blog Dev</a></li>
+                <li><a href="cms.html" class="activo">Plataforma CMS</a></li>
+                <li><a href="../admin-panel/admin.html">Consola Admin</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="cms-hero">
+            <span class="cms-hero-badge">Headless CMS · FastAPI + Static Generation</span>
+            <h1>Gestión editorial desacoplada para portafolios y blogs de ingeniería</h1>
+            <p>
+                Russgg CMS separa la consola de administración y la base de datos SQLite del sitio público estático.
+                Cada publicación valida invariantes SEO, aplica idempotencia transaccional y exporta atómicamente el contrato
+                JSON consumido por la Landing y el Blog Dev.
+            </p>
+            <div class="cms-cta-row">
+                <a href="../admin-panel/admin.html" class="btn-primario-solido">Abrir Consola CMS</a>
+                <a href="https://portafolio-cms-api.onrender.com/docs" target="_blank" rel="noopener noreferrer" class="btn-cta">Explorar API REST (Swagger)</a>
+                <a href="blog.html" class="btn-cta">Ver Blog Dev</a>
+            </div>
+        </section>
+
+        <section class="cms-section">
+            <h2 class="titulo-seccion">Métricas en Tiempo Real del Ecosistema</h2>
+            <div class="cms-metrics-grid" id="cms-live-metrics">
+                <div class="cms-metric-card">
+                    <span class="cms-metric-val" id="m-publicados">11</span>
+                    <span class="cms-metric-lbl">Contenidos publicados</span>
+                </div>
+                <div class="cms-metric-card">
+                    <span class="cms-metric-val" id="m-articulos">3</span>
+                    <span class="cms-metric-lbl">Artículos técnicos en Blog Dev</span>
+                </div>
+                <div class="cms-metric-card">
+                    <span class="cms-metric-val" id="m-palabras">492</span>
+                    <span class="cms-metric-lbl">Palabras técnicas indexadas</span>
+                </div>
+                <div class="cms-metric-card">
+                    <span class="cms-metric-val" id="m-tags">17</span>
+                    <span class="cms-metric-lbl">Etiquetas tecnológicas únicas</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="cms-section">
+            <h2 class="titulo-seccion">Servicios y APIs Desplegados</h2>
+            <div class="cms-features-grid">
+                <article class="cms-feature-card">
+                    <span class="cms-feature-tag">01 · Consola Editorial</span>
+                    <h3>Estudio en 3 Paneles y Modo Claro/Oscuro</h3>
+                    <p>Autenticación por sesión firmada con HMAC-SHA256, barra lateral por secciones, editor Markdown con plantillas y vista previa 1:1 en escritorio y móvil.</p>
+                    <a class="cms-endpoint-link" href="../admin-panel/admin.html">/cms -> Consola de Administración</a>
+                </article>
+
+                <article class="cms-feature-card">
+                    <span class="cms-feature-tag">02 · API RESTful CMS</span>
+                    <h3>Ciclo de Vida e Idempotencia</h3>
+                    <p>Control estricto de estados BORRADOR, PUBLICADO y ARCHIVADO con validación Pydantic v2, protección de slugs SEO e Idempotency-Key obligatoria en creación.</p>
+                    <a class="cms-endpoint-link" href="https://portafolio-cms-api.onrender.com/docs" target="_blank" rel="noopener noreferrer">portafolio-cms-api.onrender.com/docs</a>
+                </article>
+
+                <article class="cms-feature-card">
+                    <span class="cms-feature-tag">03 · Generación Estática</span>
+                    <h3>Exportación Atómica e Hidratación JSON</h3>
+                    <p>Sincronización inmediata de registros publicados mediante escritura atómica y feed público JSON con degradación elegante en CDN.</p>
+                    <a class="cms-endpoint-link" href="https://portafolio-cms-api.onrender.com/api/v1/public/contenido.json" target="_blank" rel="noopener noreferrer">/api/v1/public/contenido.json</a>
+                </article>
+
+                <article class="cms-feature-card">
+                    <span class="cms-feature-tag">04 · API de Métricas</span>
+                    <h3>Telemetría Editorial y Tráfico Estático</h3>
+                    <p> Conteo en vivo de publicaciones por sección, volumen de palabras, tiempo de lectura acumulado, distribución de tecnologías y solicitudes de sitios estáticos.</p>
+                    <a class="cms-endpoint-link" href="https://portafolio-cms-api.onrender.com/api/v1/public/metrics" target="_blank" rel="noopener noreferrer">/api/v1/public/metrics</a>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Russell.</p>
+    </footer>
+
+    <script src="js/config.js?v=2"></script>
+    <script src="js/cms-publico.js?v=5"></script>
+    <script>
+        (function () {
+            "use strict";
+            const apiBase = (window.CMS_CONFIG && window.CMS_CONFIG.apiBaseUrl) || "https://portafolio-cms-api.onrender.com";
+            fetch(apiBase.replace(/\/+$/, "") + "/api/v1/public/metrics", { cache: "no-store" })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (m) {
+                    if (!m) return;
+                    if (m.published_summary) {
+                        document.getElementById("m-publicados").textContent = m.published_summary.total_published_items;
+                        document.getElementById("m-articulos").textContent = m.published_summary.blog_articles;
+                    }
+                    if (m.editorial_metrics) {
+                        document.getElementById("m-palabras").textContent = m.editorial_metrics.total_blog_words;
+                        document.getElementById("m-tags").textContent = m.editorial_metrics.unique_tags;
+                    }
+                })
+                .catch(function () {});
+        })();
+    </script>
+</body>
+</html>

@@ -12,6 +12,11 @@
   status = 302
 
 [[redirects]]
+  from = "/cms-landing"
+  to = "/sitio-publico/cms.html"
+  status = 302
+
+[[redirects]]
   from = "/cms"
   to = "/admin-panel/admin.html"
   status = 302

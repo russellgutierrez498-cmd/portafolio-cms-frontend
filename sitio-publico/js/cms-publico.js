@@ -319,6 +319,24 @@
     return compilarMarkdown(markdown).html;
   }
 
+  function reportarVisitaEstatica() {
+    const apiBase = obtenerUrlApiPublica();
+    if (!apiBase) return;
+    const ruta = ((global.location && global.location.pathname) || "").toLowerCase();
+    let pagina = "landing";
+    if (ruta.includes("blog.html")) pagina = "blog";
+    else if (ruta.includes("post.html")) pagina = "post";
+    else if (ruta.includes("cms.html")) pagina = "cms_landing";
+
+    fetch(`${apiBase}/api/v1/public/metrics/hit?page=${encodeURIComponent(pagina)}`, {
+      method: "POST",
+      mode: "cors",
+      keepalive: true,
+    }).catch(() => {});
+  }
+
+  reportarVisitaEstatica();
+
   global.CmsPublico = {
     cargarContenido,
     obtenerArticulos,

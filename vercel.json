@@ -4,6 +4,7 @@
   "redirects": [
     { "source": "/", "destination": "/sitio-publico/index.html", "permanent": false },
     { "source": "/blog", "destination": "/sitio-publico/blog.html", "permanent": false },
+    { "source": "/cms-landing", "destination": "/sitio-publico/cms.html", "permanent": false },
     { "source": "/cms", "destination": "/admin-panel/admin.html", "permanent": false },
     { "source": "/admin", "destination": "/admin-panel/admin.html", "permanent": false }
   ],

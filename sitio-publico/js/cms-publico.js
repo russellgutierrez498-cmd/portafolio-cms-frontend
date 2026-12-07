@@ -4,35 +4,46 @@
   const RUTA_CONTENIDO = "./data/contenido.json";
 
   function obtenerUrlApiPublica() {
-    const cfg =
-      global.CMS_CONFIG && typeof global.CMS_CONFIG.apiBaseUrl === "string"
-        ? global.CMS_CONFIG.apiBaseUrl.trim().replace(/\/+$/, "")
-        : "";
-    if (cfg) return cfg;
+    const host = (global.location && global.location.hostname) || "";
+    const esLocal = !host || host === "localhost" || host === "127.0.0.1";
 
     try {
       const guardada = (localStorage.getItem("cms_admin_api_url") || "").trim().replace(/\/+$/, "");
-      const host = (global.location && global.location.hostname) || "";
-      const esRemoto = host && host !== "localhost" && host !== "127.0.0.1";
-      if (esRemoto && /^https?:\/\//i.test(guardada) && !/localhost|127\.0\.0\.1/i.test(guardada)) {
+      if (esLocal && /localhost|127\.0\.0\.1/i.test(guardada)) {
+        return "";
+      }
+      if (!esLocal && /^https?:\/\//i.test(guardada) && !/localhost|127\.0\.0\.1/i.test(guardada)) {
         return guardada;
       }
     } catch {
       /* sin acceso a localStorage */
     }
-    return "";
+
+    const cfg =
+      global.CMS_CONFIG && typeof global.CMS_CONFIG.apiBaseUrl === "string"
+        ? global.CMS_CONFIG.apiBaseUrl.trim().replace(/\/+$/, "")
+        : "";
+    return cfg;
   }
 
   async function cargarContenido() {
     const apiBase = obtenerUrlApiPublica();
     if (apiBase) {
+      const controlador = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controlador ? setTimeout(() => controlador.abort(), 5500) : null;
       try {
-        const resRemota = await fetch(`${apiBase}/api/v1/public/contenido.json`, { cache: "no-store" });
+        const resRemota = await fetch(`${apiBase}/api/v1/public/contenido.json`, {
+          cache: "no-store",
+          signal: controlador ? controlador.signal : undefined,
+        });
         if (resRemota.ok) {
           return await resRemota.json();
         }
       } catch {
-        /* degradación elegante al archivo estático local */
+        /* Si Render Free está en cold start (>5.5s), despertarlo en segundo plano y servir JSON estático al instante */
+        fetch(`${apiBase}/health`, { mode: "cors", cache: "no-store" }).catch(() => {});
+      } finally {
+        if (timer) clearTimeout(timer);
       }
     }
 

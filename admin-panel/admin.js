@@ -1802,13 +1802,22 @@
     const tokenGuardado = localStorage.getItem(STORAGE_TOKEN);
     const userGuardado = localStorage.getItem(STORAGE_USER);
 
-    if (urlGuardada) els.apiUrl.value = urlGuardada;
-    else if (urlConfig) els.apiUrl.value = urlConfig;
-
     const esHostRemoto =
       window.location.hostname &&
       window.location.hostname !== "localhost" &&
       window.location.hostname !== "127.0.0.1";
+
+    if (urlGuardada && !(esHostRemoto && /127\.0\.0\.1|localhost/i.test(urlGuardada) && urlConfig)) {
+      els.apiUrl.value = urlGuardada;
+    } else if (urlConfig) {
+      els.apiUrl.value = urlConfig;
+    }
+
+    // Despertar preventivamente el servicio gratuito de Render al abrir la pantalla de login
+    if (/^https?:\/\//i.test(els.apiUrl.value) && !/127\.0\.0\.1|localhost/i.test(els.apiUrl.value)) {
+      fetch(`${els.apiUrl.value.replace(/\/+$/, "")}/health`, { mode: "cors", cache: "no-store" }).catch(() => {});
+    }
+
     if (esHostRemoto && /127\.0\.0\.1|localhost/i.test(els.apiUrl.value)) {
       const detalleAvanzado = document.querySelector(".login-avanzado");
       if (detalleAvanzado) detalleAvanzado.open = true;
